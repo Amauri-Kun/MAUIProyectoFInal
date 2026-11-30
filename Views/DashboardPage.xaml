@@ -16,7 +16,7 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*">
-        <controls:TopNavBar TitleText="MoneyTrack" />
+        <controls:TopNavBar TitleText="Inicio" />
 
         <Grid Grid.Row="1">
             <RefreshView IsRefreshing="{Binding IsBusy}"
@@ -24,28 +24,73 @@
                 <ScrollView>
                     <VerticalStackLayout Padding="20,8,20,105" Spacing="20">
 
-                        <Grid ColumnDefinitions="*,Auto">
-                            <VerticalStackLayout>
-                                <Label Text="Hola de nuevo"
-                                       TextColor="{StaticResource SlateGray}"
-                                       FontSize="13" />
-                                <Label Text="Dashboard"
-                                       TextColor="{StaticResource OnSurface}"
-                                       FontAttributes="Bold"
-                                       FontSize="26" />
-                            </VerticalStackLayout>
-                            <Border Grid.Column="1"
+                        <!-- Periodo: Mensual / Anual -->
+                        <HorizontalStackLayout Spacing="28" HorizontalOptions="Start">
+                            <Label Text="Mensual"
+                                   FontSize="15"
+                                   TextColor="{Binding ColorMensual}"
+                                   FontAttributes="{Binding AttrMensual}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SeleccionarMensualCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Label Text="Anual"
+                                   FontSize="15"
+                                   TextColor="{Binding ColorAnual}"
+                                   FontAttributes="{Binding AttrAnual}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SeleccionarAnualCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </HorizontalStackLayout>
+
+                        <!-- Navegación de mes / año -->
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Border WidthRequest="36"
+                                    HeightRequest="36"
                                     StrokeThickness="0"
                                     BackgroundColor="{StaticResource SurfaceLowest}"
-                                    Padding="12,8"
                                     VerticalOptions="Center">
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="20" />
+                                    <RoundRectangle CornerRadius="18" />
                                 </Border.StrokeShape>
-                                <Label Text="{Binding MesActual}"
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PeriodoAnteriorCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="&#xe5cb;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
                                        TextColor="{StaticResource OnSurface}"
-                                       FontAttributes="Bold"
-                                       FontSize="13" />
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding PeriodoEtiqueta}"
+                                   FontAttributes="Bold"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurface}"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalOptions="Center" />
+
+                            <Border Grid.Column="2"
+                                    WidthRequest="36"
+                                    HeightRequest="36"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{StaticResource SurfaceLowest}"
+                                    VerticalOptions="Center">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PeriodoSiguienteCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="&#xe5cc;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
+                                       TextColor="{StaticResource OnSurface}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
                             </Border>
                         </Grid>
 

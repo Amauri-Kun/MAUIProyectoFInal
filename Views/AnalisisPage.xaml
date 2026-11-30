@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoneyTrackApp.ViewModels"
+             xmlns:dto="clr-namespace:MoneyTrackApp.Dtos"
+             xmlns:conv="clr-namespace:MoneyTrackApp.Converters"
+             xmlns:controls="clr-namespace:MoneyTrackApp.Controls"
+             x:Class="MoneyTrackApp.Views.AnalisisPage"
+             x:DataType="vm:AnalisisViewModel"
+             BackgroundColor="{StaticResource Background}"
+             Shell.NavBarIsVisible="False"
+             Title="Análisis">
+
+    <ContentPage.Resources>
+        <conv:InverseBoolConverter x:Key="InverseBool" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:TopNavBar TitleText="Análisis" />
+
+        <Grid Grid.Row="1">
+            <ScrollView>
+                <VerticalStackLayout Padding="20,8,20,105" Spacing="16">
+                    <Border BackgroundColor="{StaticResource DeepMarine}" StrokeThickness="0" Padding="20">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="28" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="TASA DE AHORRO"
+                                   TextColor="#94A3B8"
+                                   FontSize="11"
+                                   CharacterSpacing="1" />
+                            <Label Text="{Binding TasaAhorro, StringFormat='{0:0.0}%'}"
+                                   TextColor="White"
+                                   FontAttributes="Bold"
+                                   FontSize="32" />
+                            <Label Text="{Binding ResumenDiagnostico}"
+                                   TextColor="#CBD5E1"
+                                   FontSize="13" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border BackgroundColor="White" Stroke="#E2E8F0" Padding="14">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Ingresos" TextColor="{StaticResource SlateGray}" FontSize="12" />
+                                <Label Text="{Binding TotalIngresos, StringFormat='${0:N2}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Emerald}"
+                                       FontSize="18" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" Padding="14">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Gastos" TextColor="{StaticResource SlateGray}" FontSize="12" />
+                                <Label Text="{Binding TotalGastos, StringFormat='${0:N2}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Crimson}"
+                                       FontSize="18" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Border BackgroundColor="White" Stroke="#E2E8F0" Padding="16">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="18" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="Progreso del análisis"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource OnSurface}" />
+                            <Label Text="{Binding Estado}"
+                                   TextColor="{StaticResource SlateGray}"
+                                   FontSize="13" />
+                            <ProgressBar Progress="{Binding Progreso}"
+                                         ProgressColor="{StaticResource BrandGreen}" />
+                            <Label Text="{Binding ProgresoTexto}"
+                                   HorizontalOptions="End"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource OnSurface}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button Text="Ejecutar análisis"
+                                        BackgroundColor="{StaticResource BrandGreen}"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        CornerRadius="24"
+                                        HeightRequest="48"
+                                        IsEnabled="{Binding EstaEjecutando, Converter={StaticResource InverseBool}}"
+                                        Command="{Binding EjecutarCommand}" />
+                                <Button Grid.Column="1"
+                                        Text="Cancelar"
+                                        BackgroundColor="{StaticResource ErrorContainer}"
+                                        TextColor="{StaticResource Crimson}"
+                                        CornerRadius="24"
+                                        HeightRequest="48"
+                                        IsEnabled="{Binding EstaEjecutando}"
+                                        Command="{Binding CancelarCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="Top categorías"
+                           FontAttributes="Bold"
+                           FontSize="18"
+                           TextColor="{StaticResource OnSurface}" />
+                    <CollectionView ItemsSource="{Binding TopCategorias}"
+                                    SelectionMode="None"
+                                    HeightRequest="160">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="dto:TopCategoriaItem">
+                                <Border BackgroundColor="White" Stroke="#E2E8F0" Margin="0,0,0,8" Padding="12">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding Nombre}" TextColor="{StaticResource OnSurface}" FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding TotalFormateado}" TextColor="{StaticResource OnSurface}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="Detalle por categoría"
+                           FontAttributes="Bold"
+                           FontSize="18"
+                           TextColor="{StaticResource OnSurface}" />
+                    <CollectionView ItemsSource="{Binding LineasDetalle}"
+                                    SelectionMode="None"
+                                    HeightRequest="180">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border BackgroundColor="White" Stroke="#E2E8F0" Margin="0,0,0,8" Padding="12">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+                                    <Label Text="{Binding}" TextColor="{StaticResource OnSurface}" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <Label Text="{Binding TiposPolimorficos, StringFormat='Tipos (polimorfismo): {0}'}"
+                           FontSize="12"
+                           TextColor="{StaticResource SlateGray}" />
+
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="{StaticResource Crimson}"
+                           IsVisible="{Binding HasError}" />
+
+                    <Border BackgroundColor="{StaticResource BrandGreen}"
+                            StrokeThickness="0"
+                            Padding="16,14"
+                            Margin="0,8,0,8"
+                            HeightRequest="56">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="26" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GenerarReporteCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="10"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center">
+                            <Label Text="&#xe873;"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="22"
+                                   TextColor="White"
+                                   VerticalOptions="Center" />
+                            <Label Text="Generar reporte"
+                                   FontAttributes="Bold"
+                                   FontSize="15"
+                                   TextColor="White"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <controls:BottomNavBar ActiveTab="Analisis" VerticalOptions="End" />
+        </Grid>
+    </Grid>
+</ContentPage>

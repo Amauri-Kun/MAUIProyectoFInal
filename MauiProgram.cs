@@ -30,16 +30,20 @@ public static class MauiProgram
 		builder.Services.AddHttpClient<CuentaApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<PresupuestoApiService>(ConfigureHttpClient);
 
+		builder.Services.AddTransient<AnalisisService>();
+
 		builder.Services.AddTransient<DashboardViewModel>();
 		builder.Services.AddTransient<MovimientosViewModel>();
 		builder.Services.AddTransient<MovimientoFormViewModel>();
 		builder.Services.AddTransient<PresupuestosViewModel>();
+		builder.Services.AddTransient<AnalisisViewModel>();
 		builder.Services.AddTransient<ProfileViewModel>();
 
 		builder.Services.AddTransient<DashboardPage>();
 		builder.Services.AddTransient<MovimientosPage>();
 		builder.Services.AddTransient<MovimientoFormPage>();
 		builder.Services.AddTransient<PresupuestosPage>();
+		builder.Services.AddTransient<AnalisisPage>();
 		builder.Services.AddTransient<ProfilePage>();
 
 

@@ -5,19 +5,25 @@
              x:Name="ThisControl"
              BackgroundColor="{StaticResource Background}">
 
-    <Grid ColumnDefinitions="*,Auto"
+    <!-- Spacer izquierdo del mismo ancho que el avatar para centrar el título -->
+    <Grid ColumnDefinitions="40,*,40"
           Padding="20,12,20,8"
           HeightRequest="56"
-          ColumnSpacing="12">
+          ColumnSpacing="8">
 
-        <Label Text="{Binding Source={x:Reference ThisControl}, Path=TitleText}"
+        
+
+        <Label Grid.Column="1"
+               Text="{Binding Source={x:Reference ThisControl}, Path=TitleText}"
                TextColor="{StaticResource OnSurface}"
                FontAttributes="Bold"
                FontSize="18"
+               HorizontalOptions="Center"
                VerticalOptions="Center"
+               HorizontalTextAlignment="Center"
                LineBreakMode="TailTruncation" />
 
-        <Border Grid.Column="1"
+        <Border Grid.Column="2"
                 WidthRequest="40"
                 HeightRequest="40"
                 StrokeThickness="0"

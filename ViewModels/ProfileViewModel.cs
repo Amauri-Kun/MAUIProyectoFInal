@@ -29,7 +29,7 @@ public partial class ProfileViewModel : BaseViewModel
 
         if (!ok) return;
 
-        await Shell.Current.DisplayAlertAsync("Sesión", "Sesión cerrada (demo académica).", "OK");
-        await Shell.Current.GoToAsync("//DashboardPage");
+        if (Application.Current?.Windows.FirstOrDefault() is Window window)
+            window.Page = new Views.LoginPage();
     }
 }

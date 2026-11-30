@@ -3,7 +3,7 @@ namespace MoneyTrackApp.Controls;
 public partial class TopNavBar : ContentView
 {
     public static readonly BindableProperty TitleTextProperty =
-        BindableProperty.Create(nameof(TitleText), typeof(string), typeof(TopNavBar), "MoneyTrack");
+        BindableProperty.Create(nameof(TitleText), typeof(string), typeof(TopNavBar), string.Empty);
 
     public string TitleText
     {

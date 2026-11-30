@@ -17,16 +17,11 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*">
-        <controls:TopNavBar TitleText="MoneyTrack" />
+        <controls:TopNavBar TitleText="Movimientos" />
 
         <Grid Grid.Row="1">
             <Grid RowDefinitions="Auto,*" Padding="0,0,0,88">
                 <VerticalStackLayout Grid.Row="0" Padding="20,8,20,8" Spacing="12">
-                    <Label Text="Movimientos"
-                           FontAttributes="Bold"
-                           FontSize="26"
-                           TextColor="{StaticResource OnSurface}" />
-
                     <SearchBar Placeholder="Buscar por descripción o categoría"
                                Text="{Binding TextoBusqueda}"
                                BackgroundColor="White" />

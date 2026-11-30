@@ -29,7 +29,8 @@
         <ShellContent
             Title="Análisis"
             Route="AnalisisPage"
-            ContentTemplate="{DataTemplate views:DashboardPage}" />
+            ContentTemplate="{DataTemplate views:AnalisisPage}" />
+
     </TabBar>
 
 </Shell>

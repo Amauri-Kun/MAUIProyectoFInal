@@ -17,18 +17,13 @@
     </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*">
-        <controls:TopNavBar TitleText="MoneyTrack" />
+        <controls:TopNavBar TitleText="Presupuesto" />
 
         <Grid Grid.Row="1">
             <RefreshView IsRefreshing="{Binding IsBusy}"
                          Command="{Binding CargarCommand}">
                 <ScrollView>
                     <VerticalStackLayout Padding="20,8,20,105" Spacing="16">
-                        <Label Text="Presupuesto"
-                               FontAttributes="Bold"
-                               FontSize="26"
-                               TextColor="{StaticResource OnSurface}" />
-
                         <Border BackgroundColor="{StaticResource DeepMarine}" StrokeThickness="0" Padding="20">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="28" />
