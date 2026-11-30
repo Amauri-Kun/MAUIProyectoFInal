@@ -68,13 +68,31 @@ public class CategoriaDto
     public bool Activa { get; set; }
 }
 
+public class CategoriaWriteDto
+{
+    public string Nombre { get; set; } = string.Empty;
+    public string Tipo { get; set; } = string.Empty;
+    public string? Descripcion { get; set; }
+    public bool Activa { get; set; } = true;
+}
+
 public class CuentaDto
 {
     public int IdCuenta { get; set; }
     public string Nombre { get; set; } = string.Empty;
     public string TipoCuenta { get; set; } = string.Empty;
     public decimal SaldoInicial { get; set; }
+
+    public string SaldoFormateado => $"${SaldoInicial:N2}";
 }
+
+public class CuentaWriteDto
+{
+    public string Nombre { get; set; } = string.Empty;
+    public string TipoCuenta { get; set; } = string.Empty;
+    public decimal SaldoInicial { get; set; }
+}
+
 
 public class PresupuestoDto
 {

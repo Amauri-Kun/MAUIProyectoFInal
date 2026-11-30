@@ -19,4 +19,29 @@ public class CuentaApiService
         var result = await _http.GetFromJsonAsync<List<CuentaDto>>("api/Cuentas", JsonOptions, ct);
         return result ?? new();
     }
+
+    public async Task<CuentaDto?> GetByIdAsync(int id, CancellationToken ct = default)
+    {
+        return await _http.GetFromJsonAsync<CuentaDto>($"api/Cuentas/{id}", JsonOptions, ct);
+    }
+
+    public async Task<CuentaDto?> CreateAsync(CuentaWriteDto dto, CancellationToken ct = default)
+    {
+        var response = await _http.PostAsJsonAsync("api/Cuentas", dto, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<CuentaDto>(JsonOptions, ct);
+    }
+
+    public async Task<CuentaDto?> UpdateAsync(int id, CuentaWriteDto dto, CancellationToken ct = default)
+    {
+        var response = await _http.PutAsJsonAsync($"api/Cuentas/{id}", dto, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<CuentaDto>(JsonOptions, ct);
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
+    {
+        var response = await _http.DeleteAsync($"api/Cuentas/{id}", ct);
+        response.EnsureSuccessStatusCode();
+    }
 }

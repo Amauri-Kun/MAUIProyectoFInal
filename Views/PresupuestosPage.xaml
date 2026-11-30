@@ -6,6 +6,7 @@
              xmlns:conv="clr-namespace:MoneyTrackApp.Converters"
              xmlns:controls="clr-namespace:MoneyTrackApp.Controls"
              x:Class="MoneyTrackApp.Views.PresupuestosPage"
+             x:Name="ThisPage"
              x:DataType="vm:PresupuestosViewModel"
              BackgroundColor="{StaticResource Background}"
              Shell.NavBarIsVisible="False"
@@ -70,6 +71,32 @@
                             </VerticalStackLayout>
                         </Border>
 
+                        <Border BackgroundColor="{StaticResource BrandGreen}"
+                                StrokeThickness="0"
+                                Padding="14,12"
+                                HeightRequest="52">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="26" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NuevaCategoriaCommand}" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="8"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center">
+                                <Label Text="&#xe145;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
+                                       TextColor="White"
+                                       VerticalOptions="Center" />
+                                <Label Text="Nueva categoría"
+                                       FontAttributes="Bold"
+                                       FontSize="15"
+                                       TextColor="White"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+
                         <HorizontalStackLayout Spacing="8">
                             <Button Text="Todos"
                                     CornerRadius="18"
@@ -101,7 +128,7 @@
                                     CommandParameter="Por agotar" />
                         </HorizontalStackLayout>
 
-                        <Label Text="Presupuesto por categoría"
+                        <Label Text="Categorías del mes"
                                FontAttributes="Bold"
                                FontSize="18"
                                TextColor="{StaticResource OnSurface}" />
@@ -114,15 +141,21 @@
                                             BackgroundColor="White"
                                             Margin="0,0,0,10"
                                             Padding="14">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditarCategoriaCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="18" />
                                         </Border.StrokeShape>
                                         <VerticalStackLayout Spacing="8">
-                                            <Grid ColumnDefinitions="*,Auto">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                                 <Label Text="{Binding NombreCategoria}"
                                                        FontAttributes="Bold"
                                                        FontSize="16"
-                                                       TextColor="{StaticResource OnSurface}" />
+                                                       TextColor="{StaticResource OnSurface}"
+                                                       VerticalOptions="Center" />
                                                 <Border Grid.Column="1"
                                                         Padding="8,4"
                                                         StrokeThickness="0"
@@ -135,6 +168,12 @@
                                                            FontAttributes="Bold"
                                                            TextColor="{Binding EnAlerta, Converter={StaticResource BoolToColor}, ConverterParameter='#EF4444|#059669'}" />
                                                 </Border>
+                                                <Label Grid.Column="2"
+                                                       Text="&#xe3c9;"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="20"
+                                                       TextColor="{StaticResource BrandGreen}"
+                                                       VerticalOptions="Center" />
                                             </Grid>
                                             <Label Text="{Binding ResumenGasto}"
                                                    TextColor="{StaticResource SlateGray}"
@@ -148,6 +187,130 @@
                                     </Border>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
+                            <CollectionView.EmptyView>
+                                <VerticalStackLayout Padding="30" Spacing="6">
+                                    <Label Text="Sin categorías este mes"
+                                           HorizontalOptions="Center"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="Usa «Nueva categoría» para crear una con su límite."
+                                           HorizontalOptions="Center"
+                                           FontSize="13"
+                                           TextColor="{StaticResource SlateGray}"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                            <Label Text="Tipo de cuenta"
+                                   FontAttributes="Bold"
+                                   FontSize="18"
+                                   TextColor="{StaticResource OnSurface}"
+                                   VerticalOptions="Center" />
+                            <Border Grid.Column="1"
+                                    BackgroundColor="{StaticResource BrandGreen}"
+                                    StrokeThickness="0"
+                                    Padding="12,8"
+                                    HeightRequest="36">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding NuevaCuentaCommand}" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="4"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center">
+                                    <Label Text="&#xe145;"
+                                           FontFamily="MaterialIcons"
+                                           FontSize="18"
+                                           TextColor="White"
+                                           VerticalOptions="Center" />
+                                    <Label Text="Nueva"
+                                           FontAttributes="Bold"
+                                           FontSize="13"
+                                           TextColor="White"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <CollectionView ItemsSource="{Binding Cuentas}" SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="dto:CuentaDto">
+                                    <Border Stroke="#E2E8F0"
+                                            StrokeThickness="1"
+                                            BackgroundColor="White"
+                                            Margin="0,0,0,10"
+                                            Padding="14">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditarCuentaCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="18" />
+                                        </Border.StrokeShape>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border WidthRequest="44"
+                                                    HeightRequest="44"
+                                                    StrokeThickness="0"
+                                                    BackgroundColor="#ECFDF5"
+                                                    VerticalOptions="Center">
+                                                <Border.StrokeShape>
+                                                    <RoundRectangle CornerRadius="14" />
+                                                </Border.StrokeShape>
+                                                <Label Text="&#xe850;"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="22"
+                                                       TextColor="{StaticResource BrandGreen}"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1"
+                                                                 Spacing="2"
+                                                                 VerticalOptions="Center">
+                                                <Label Text="{Binding Nombre}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="16"
+                                                       TextColor="{StaticResource OnSurface}" />
+                                                <Label Text="{Binding TipoCuenta}"
+                                                       FontSize="13"
+                                                       TextColor="{StaticResource SlateGray}" />
+                                            </VerticalStackLayout>
+                                            <VerticalStackLayout Grid.Column="2"
+                                                                 Spacing="2"
+                                                                 VerticalOptions="Center"
+                                                                 HorizontalOptions="End">
+                                                <Label Text="{Binding SaldoFormateado}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="15"
+                                                       TextColor="{StaticResource OnSurface}"
+                                                       HorizontalTextAlignment="End" />
+                                                <Label Text="&#xe3c9;"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="18"
+                                                       TextColor="{StaticResource BrandGreen}"
+                                                       HorizontalOptions="End" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                            <CollectionView.EmptyView>
+                                <VerticalStackLayout Padding="24" Spacing="6">
+                                    <Label Text="Sin cuentas registradas"
+                                           HorizontalOptions="Center"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource OnSurface}" />
+                                    <Label Text="Toca «Nueva» para agregar un tipo de cuenta."
+                                           HorizontalOptions="Center"
+                                           FontSize="13"
+                                           TextColor="{StaticResource SlateGray}"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </CollectionView.EmptyView>
                         </CollectionView>
 
                         <Label Text="{Binding ErrorMessage}"

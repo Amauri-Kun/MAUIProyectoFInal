@@ -49,16 +49,10 @@
 
 	<ItemGroup>
 		<!-- App Icon: ForegroundScale deja margen para el recorte circular de Android -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg"
-		           ForegroundFile="Resources\AppIcon\app_icon.png"
-		           Color="#046C4E"
-		           ForegroundScale="0.55"
-		           BaseSize="128,128" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\app_icon.png" Color="#046C4E" ForegroundScale="0.55" BaseSize="128,128" />
 
 		<!-- Splash: BaseSize ancho para que el logo no se vea reducido -->
-		<MauiSplashScreen Include="Resources\Splash\splash_logo.png"
-		                  Color="#046C4E"
-		                  BaseSize="480,320" />
+		<MauiSplashScreen Include="Resources\Splash\splash_logo.png" Color="#046C4E" BaseSize="480,320" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
@@ -77,6 +71,13 @@
 		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="Plugin.Firebase.Auth" Version="3.1.1" />
+		<PackageReference Include="Plugin.Firebase.Auth.Google" Version="3.1.2" />
+		<PackageReference Include="Plugin.Firebase.Core" Version="3.1.1" />
 	</ItemGroup>
+
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <GoogleServicesJson Include="Platforms\Android\google-services.json" />
+</ItemGroup>
 
 </Project>

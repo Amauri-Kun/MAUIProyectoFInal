@@ -6,76 +6,151 @@
              x:Class="MoneyTrackApp.Views.MovimientoFormPage"
              x:DataType="vm:MovimientoFormViewModel"
              BackgroundColor="{StaticResource Background}"
+             Shell.NavBarIsVisible="False"
              Title="{Binding Title}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="16">
-            <Label Text="{Binding Title}"
-                   FontAttributes="Bold"
-                   FontSize="26"
-                   TextColor="{StaticResource OnSurface}" />
-
-            <Label Text="Monto"
-                   TextColor="{StaticResource SlateGray}"
-                   FontSize="12" />
-            <Entry Placeholder="0.00"
-                   Keyboard="Numeric"
-                   Text="{Binding MontoTexto}"
-                   FontSize="36"
-                   FontAttributes="Bold"
+    <Grid RowDefinitions="Auto,*" Padding="20,12,20,24">
+        <!-- Solo icono regresar -->
+        <Border WidthRequest="44"
+                HeightRequest="44"
+                StrokeThickness="0"
+                BackgroundColor="{StaticResource SurfaceLowest}"
+                HorizontalOptions="Start">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CancelarCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="&#xe5c4;"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
                    TextColor="{StaticResource OnSurface}"
-                   BackgroundColor="Transparent" />
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
 
-            <Label Text="Tipo" TextColor="{StaticResource SlateGray}" FontSize="12" />
-            <Picker ItemsSource="{Binding Tipos}"
-                    SelectedItem="{Binding TipoSeleccionado}"
-                    Title="Tipo"
-                    BackgroundColor="White" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14" Padding="0,8,0,0">
+                <Label Text="{Binding Title}"
+                       FontAttributes="Bold"
+                       FontSize="24"
+                       TextColor="{StaticResource OnSurface}" />
 
-            <Label Text="Descripción" TextColor="{StaticResource SlateGray}" FontSize="12" />
-            <Entry Placeholder="Ej. Supermercado"
-                   Text="{Binding Descripcion}"
-                   BackgroundColor="White"
-                   HeightRequest="48" />
+                <Label Text="Monto"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="14,8">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Entry Placeholder="0.00"
+                           PlaceholderColor="{StaticResource SlateGray}"
+                           Keyboard="Numeric"
+                           Text="{Binding MontoTexto}"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="{StaticResource OnSurface}"
+                           BackgroundColor="Transparent" />
+                </Border>
 
-            <Label Text="Fecha" TextColor="{StaticResource SlateGray}" FontSize="12" />
-            <DatePicker Date="{Binding Fecha}" BackgroundColor="White" />
+                <Label Text="Tipo"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="10,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Picker ItemsSource="{Binding Tipos}"
+                            SelectedItem="{Binding TipoSeleccionado}"
+                            Title="Tipo"
+                            TitleColor="{StaticResource SlateGray}"
+                            TextColor="{StaticResource OnSurface}"
+                            BackgroundColor="Transparent" />
+                </Border>
 
-            <Label Text="Categoría" TextColor="{StaticResource SlateGray}" FontSize="12" />
-            <Picker ItemsSource="{Binding Categorias}"
-                    ItemDisplayBinding="{Binding Nombre}"
-                    SelectedItem="{Binding CategoriaSeleccionada}"
-                    Title="Selecciona categoría"
-                    BackgroundColor="White" />
+                <Label Text="Descripción"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="14,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Entry Placeholder="Ej. Supermercado"
+                           PlaceholderColor="{StaticResource SlateGray}"
+                           Text="{Binding Descripcion}"
+                           TextColor="{StaticResource OnSurface}"
+                           BackgroundColor="Transparent"
+                           HeightRequest="44" />
+                </Border>
 
-            <Label Text="Cuenta" TextColor="{StaticResource SlateGray}" FontSize="12" />
-            <Picker ItemsSource="{Binding Cuentas}"
-                    ItemDisplayBinding="{Binding Nombre}"
-                    SelectedItem="{Binding CuentaSeleccionada}"
-                    Title="Selecciona cuenta"
-                    BackgroundColor="White" />
+                <Label Text="Fecha"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="10,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <DatePicker Date="{Binding Fecha}"
+                                TextColor="{StaticResource OnSurface}"
+                                BackgroundColor="Transparent" />
+                </Border>
 
-            <Label Text="{Binding ErrorMessage}"
-                   TextColor="{StaticResource Crimson}"
-                   IsVisible="{Binding HasError}" />
+                <Label Text="Categoría"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="10,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Picker ItemsSource="{Binding Categorias}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding CategoriaSeleccionada}"
+                            Title="Selecciona categoría"
+                            TitleColor="{StaticResource SlateGray}"
+                            TextColor="{StaticResource OnSurface}"
+                            BackgroundColor="Transparent" />
+                </Border>
 
-            <Button Text="Guardar"
-                    BackgroundColor="{StaticResource Emerald}"
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    CornerRadius="26"
-                    HeightRequest="52"
-                    Command="{Binding GuardarCommand}" />
+                <Label Text="Cuenta"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="10,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Picker ItemsSource="{Binding Cuentas}"
+                            ItemDisplayBinding="{Binding Nombre}"
+                            SelectedItem="{Binding CuentaSeleccionada}"
+                            Title="Selecciona cuenta"
+                            TitleColor="{StaticResource SlateGray}"
+                            TextColor="{StaticResource OnSurface}"
+                            BackgroundColor="Transparent" />
+                </Border>
 
-            <Button Text="Cancelar"
-                    BackgroundColor="#E2E8F0"
-                    TextColor="{StaticResource OnSurface}"
-                    CornerRadius="26"
-                    HeightRequest="48"
-                    Command="{Binding CancelarCommand}" />
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{StaticResource Crimson}"
+                       IsVisible="{Binding HasError}" />
 
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                               Color="{StaticResource Emerald}" />
-        </VerticalStackLayout>
-    </ScrollView>
+                <Button Text="Guardar"
+                        BackgroundColor="{StaticResource BrandGreen}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="26"
+                        HeightRequest="52"
+                        Margin="0,8,0,0"
+                        Command="{Binding GuardarCommand}" />
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource BrandGreen}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

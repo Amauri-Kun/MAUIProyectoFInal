@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- Acento nativo Android (foco de Entry, Picker, DatePicker, caret, etc.) -->
+    <color name="colorPrimary">#046C4E</color>
+    <color name="colorPrimaryDark">#035A40</color>
+    <color name="colorAccent">#046C4E</color>
 </resources>

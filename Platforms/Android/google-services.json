@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1047649378996",
+    "project_id": "moneytrack-fc453",
+    "storage_bucket": "moneytrack-fc453.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1047649378996:android:e2d86d464b778a6b7aade1",
+        "android_client_info": {
+          "package_name": "com.companyname.moneytrackapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1047649378996-ftammhpapi9l64va4iatnh7d8jhsqmus.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.companyname.moneytrackapp",
+            "certificate_hash": "5e98c926719863add41f8f1836fc4cc2c0de190d"
+          }
+        },
+        {
+          "client_id": "1047649378996-fvtg32sp6jq6fra5qlaqf7g0ojsire49.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnGVWLbf6zb5RgKFZZikQk5n9pp5RnDfM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1047649378996-fvtg32sp6jq6fra5qlaqf7g0ojsire49.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

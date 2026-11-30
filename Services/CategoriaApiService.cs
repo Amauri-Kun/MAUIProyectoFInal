@@ -19,4 +19,18 @@ public class CategoriaApiService
         var result = await _http.GetFromJsonAsync<List<CategoriaDto>>("api/Categorias", JsonOptions, ct);
         return result ?? new();
     }
+
+    public async Task<CategoriaDto?> CreateAsync(CategoriaWriteDto dto, CancellationToken ct = default)
+    {
+        var response = await _http.PostAsJsonAsync("api/Categorias", dto, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<CategoriaDto>(JsonOptions, ct);
+    }
+
+    public async Task<CategoriaDto?> UpdateAsync(int id, CategoriaWriteDto dto, CancellationToken ct = default)
+    {
+        var response = await _http.PutAsJsonAsync($"api/Categorias/{id}", dto, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<CategoriaDto>(JsonOptions, ct);
+    }
 }

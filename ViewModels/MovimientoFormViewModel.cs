@@ -23,7 +23,7 @@ public partial class MovimientoFormViewModel : BaseViewModel, IQueryAttributable
 
     public ObservableCollection<CategoriaDto> Categorias { get; } = new();
     public ObservableCollection<CuentaDto> Cuentas { get; } = new();
-    public ObservableCollection<string> Tipos { get; } = new() { "Gasto", "Ingreso" };
+    public ObservableCollection<string> Tipos { get; } = new() { "Gasto", "Ingreso", "Ahorro" };
 
     public MovimientoFormViewModel(
         MovimientoApiService movimientoApi,

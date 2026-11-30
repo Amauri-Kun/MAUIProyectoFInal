@@ -42,4 +42,17 @@ public class PresupuestoApiService
         var response = await _http.PostAsJsonAsync("api/Presupuestos", body, ct);
         response.EnsureSuccessStatusCode();
     }
+
+    public async Task UpdateAsync(int id, PresupuestoDto dto, CancellationToken ct = default)
+    {
+        var body = new
+        {
+            dto.IdCategoria,
+            dto.Limite,
+            dto.Mes,
+            dto.Anio
+        };
+        var response = await _http.PutAsJsonAsync($"api/Presupuestos/{id}", body, ct);
+        response.EnsureSuccessStatusCode();
+    }
 }

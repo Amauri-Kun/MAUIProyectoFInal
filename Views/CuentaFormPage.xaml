@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoneyTrackApp.ViewModels"
+             x:Class="MoneyTrackApp.Views.CuentaFormPage"
+             x:DataType="vm:CuentaFormViewModel"
+             BackgroundColor="{StaticResource Background}"
+             Shell.NavBarIsVisible="False"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*" Padding="20,12,20,24">
+        <Border WidthRequest="44"
+                HeightRequest="44"
+                StrokeThickness="0"
+                BackgroundColor="{StaticResource SurfaceLowest}"
+                HorizontalOptions="Start">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CancelarCommand}" />
+            </Border.GestureRecognizers>
+            <Label Text="&#xe5c4;"
+                   FontFamily="MaterialIcons"
+                   FontSize="24"
+                   TextColor="{StaticResource OnSurface}"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14" Padding="0,8,0,0">
+                <Label Text="{Binding Title}"
+                       FontAttributes="Bold"
+                       FontSize="24"
+                       TextColor="{StaticResource OnSurface}" />
+
+                <Label Text="Nombre"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="14,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Entry Placeholder="Ej. Cuenta nómina"
+                           PlaceholderColor="{StaticResource SlateGray}"
+                           Text="{Binding Nombre}"
+                           TextColor="{StaticResource OnSurface}"
+                           BackgroundColor="Transparent"
+                           HeightRequest="44" />
+                </Border>
+
+                <Label Text="Tipo de cuenta"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="10,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Picker ItemsSource="{Binding TiposCuenta}"
+                            SelectedItem="{Binding TipoSeleccionado}"
+                            Title="Tipo de cuenta"
+                            TitleColor="{StaticResource SlateGray}"
+                            TextColor="{StaticResource OnSurface}"
+                            BackgroundColor="Transparent" />
+                </Border>
+
+                <Label Text="Saldo inicial"
+                       TextColor="{StaticResource OnSurface}"
+                       FontAttributes="Bold"
+                       FontSize="13" />
+                <Border Stroke="#E2E8F0" StrokeThickness="1" BackgroundColor="White" Padding="14,4">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="14" />
+                    </Border.StrokeShape>
+                    <Entry Placeholder="0.00"
+                           PlaceholderColor="{StaticResource SlateGray}"
+                           Keyboard="Numeric"
+                           Text="{Binding SaldoTexto}"
+                           TextColor="{StaticResource OnSurface}"
+                           BackgroundColor="Transparent"
+                           HeightRequest="44" />
+                </Border>
+
+                <Label Text="{Binding ErrorMessage}"
+                       TextColor="{StaticResource Crimson}"
+                       IsVisible="{Binding HasError}" />
+
+                <Button Text="Guardar"
+                        BackgroundColor="{StaticResource BrandGreen}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        CornerRadius="26"
+                        HeightRequest="52"
+                        Margin="0,8,0,0"
+                        Command="{Binding GuardarCommand}" />
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource BrandGreen}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Plugin.Firebase.Auth;
 
 namespace MoneyTrackApp.ViewModels;
 
@@ -28,6 +29,15 @@ public partial class ProfileViewModel : BaseViewModel
             "Cancelar");
 
         if (!ok) return;
+
+        try
+        {
+            await CrossFirebaseAuth.Current.SignOutAsync();
+        }
+        catch
+        {
+            // Si no hay sesión Firebase, igual volvemos al login
+        }
 
         if (Application.Current?.Windows.FirstOrDefault() is Window window)
             window.Page = new Views.LoginPage();
