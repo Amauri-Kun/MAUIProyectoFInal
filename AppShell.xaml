@@ -10,25 +10,22 @@
     Title="MoneyTrack">
 
     <TabBar>
-        <!-- 1. Inicio -->
         <ShellContent
             Title="Inicio"
             Route="DashboardPage"
             ContentTemplate="{DataTemplate views:DashboardPage}" />
 
-        <!-- 2. Movimientos (cambia a views:MovimientosPage cuando la crees) -->
         <ShellContent
             Title="Movimientos"
             Route="MovimientosPage"
-            ContentTemplate="{DataTemplate views:DashboardPage}" />
+            ContentTemplate="{DataTemplate views:MovimientosPage}" />
 
-        <!-- 3. Presupuestos (cambia a views:PresupuestosPage cuando la crees) -->
+        <!-- Placeholder hasta crear las páginas -->
         <ShellContent
             Title="Presupuestos"
             Route="PresupuestosPage"
             ContentTemplate="{DataTemplate views:DashboardPage}" />
 
-        <!-- 4. Análisis (cambia a views:AnalisisPage cuando la crees) -->
         <ShellContent
             Title="Análisis"
             Route="AnalisisPage"

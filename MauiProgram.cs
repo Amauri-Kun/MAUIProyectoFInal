@@ -26,9 +26,16 @@ public static class MauiProgram
 
 		builder.Services.AddHttpClient<DashboardApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<MovimientoApiService>(ConfigureHttpClient);
+		builder.Services.AddHttpClient<CategoriaApiService>(ConfigureHttpClient);
+		builder.Services.AddHttpClient<CuentaApiService>(ConfigureHttpClient);
 
 		builder.Services.AddTransient<DashboardViewModel>();
+		builder.Services.AddTransient<MovimientosViewModel>();
+		builder.Services.AddTransient<MovimientoFormViewModel>();
+
 		builder.Services.AddTransient<DashboardPage>();
+		builder.Services.AddTransient<MovimientosPage>();
+		builder.Services.AddTransient<MovimientoFormPage>();
 
 		var app = builder.Build();
 		ServiceHelper.Initialize(app.Services);

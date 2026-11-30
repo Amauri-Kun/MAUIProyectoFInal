@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoneyTrackApp.ViewModels"
+             xmlns:dto="clr-namespace:MoneyTrackApp.Dtos"
+             xmlns:conv="clr-namespace:MoneyTrackApp.Converters"
+             xmlns:controls="clr-namespace:MoneyTrackApp.Controls"
+             x:Class="MoneyTrackApp.Views.MovimientosPage"
+             x:Name="ThisPage"
+             x:DataType="vm:MovimientosViewModel"
+             BackgroundColor="{StaticResource Background}"
+             Shell.NavBarIsVisible="False"
+             Title="Movimientos">
+
+    <ContentPage.Resources>
+        <conv:BoolToColorConverter x:Key="BoolToColor" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,*,Auto" Padding="0,0,0,88">
+            <VerticalStackLayout Grid.Row="0" Padding="20,16,20,8" Spacing="12">
+                <Label Text="Movimientos"
+                       FontAttributes="Bold"
+                       FontSize="26"
+                       TextColor="{StaticResource OnSurface}" />
+
+                <SearchBar Placeholder="Buscar por descripción o categoría"
+                           Text="{Binding TextoBusqueda}"
+                           BackgroundColor="White" />
+
+                <ScrollView Orientation="Horizontal">
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="{Binding ContadorTodos}"
+                                CornerRadius="18"
+                                HeightRequest="36"
+                                Padding="14,0"
+                                BackgroundColor="{StaticResource DeepMarine}"
+                                TextColor="White"
+                                Command="{Binding CambiarFiltroCommand}"
+                                CommandParameter="Todos" />
+                        <Button Text="{Binding ContadorGastos}"
+                                CornerRadius="18"
+                                HeightRequest="36"
+                                Padding="14,0"
+                                BackgroundColor="White"
+                                TextColor="{StaticResource SlateGray}"
+                                BorderColor="#CBD5E1"
+                                BorderWidth="1"
+                                Command="{Binding CambiarFiltroCommand}"
+                                CommandParameter="Gastos" />
+                        <Button Text="{Binding ContadorIngresos}"
+                                CornerRadius="18"
+                                HeightRequest="36"
+                                Padding="14,0"
+                                BackgroundColor="White"
+                                TextColor="{StaticResource SlateGray}"
+                                BorderColor="#CBD5E1"
+                                BorderWidth="1"
+                                Command="{Binding CambiarFiltroCommand}"
+                                CommandParameter="Ingresos" />
+                    </HorizontalStackLayout>
+                </ScrollView>
+
+                <Border BackgroundColor="{StaticResource DeepMarine}" StrokeThickness="0" Padding="16">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="INGRESOS MES" TextColor="#94A3B8" FontSize="11" />
+                            <Label Text="{Binding IngresosMes, StringFormat='+${0:N2}'}"
+                                   TextColor="{StaticResource Emerald}"
+                                   FontAttributes="Bold"
+                                   FontSize="18" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="GASTOS MES" TextColor="#94A3B8" FontSize="11" />
+                            <Label Text="{Binding GastosMes, StringFormat='-${0:N2}'}"
+                                   TextColor="{StaticResource Crimson}"
+                                   FontAttributes="Bold"
+                                   FontSize="18" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+            <RefreshView Grid.Row="1"
+                         IsRefreshing="{Binding IsBusy}"
+                         Command="{Binding CargarCommand}">
+                <CollectionView ItemsSource="{Binding Movimientos}"
+                                SelectionMode="None"
+                                Margin="20,0">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:MovimientoConCategoriaDto">
+                            <SwipeView>
+                                <SwipeView.RightItems>
+                                    <SwipeItems>
+                                        <SwipeItem Text="Editar"
+                                                   BackgroundColor="{StaticResource Emerald}"
+                                                   Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditarCommand}"
+                                                   CommandParameter="{Binding .}" />
+                                        <SwipeItem Text="Eliminar"
+                                                   BackgroundColor="{StaticResource Crimson}"
+                                                   Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EliminarCommand}"
+                                                   CommandParameter="{Binding .}" />
+                                    </SwipeItems>
+                                </SwipeView.RightItems>
+                                <Border Stroke="#E2E8F0"
+                                        StrokeThickness="1"
+                                        BackgroundColor="White"
+                                        Margin="0,0,0,10"
+                                        Padding="14">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditarCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="16" />
+                                    </Border.StrokeShape>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border WidthRequest="40" HeightRequest="40"
+                                                StrokeThickness="0"
+                                                BackgroundColor="#ECFDF5"
+                                                VerticalOptions="Center">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="20" />
+                                            </Border.StrokeShape>
+                                            <Label Text="🧾"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding Descripcion}"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource OnSurface}"
+                                                   LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding NombreCategoria}"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource SlateGray}" />
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                            <Label Text="{Binding MontoFormateado}"
+                                                   FontAttributes="Bold"
+                                                   HorizontalTextAlignment="End"
+                                                   TextColor="{Binding EsIngreso, Converter={StaticResource BoolToColor}, ConverterParameter='#10B981|#191C1E'}" />
+                                            <Label Text="{Binding FechaCorta}"
+                                                   FontSize="11"
+                                                   TextColor="{StaticResource SlateGray}"
+                                                   HorizontalTextAlignment="End" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </SwipeView>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="40" Spacing="8">
+                            <Label Text="Sin movimientos"
+                                   HorizontalOptions="Center"
+                                   FontAttributes="Bold" />
+                            <Label Text="Desliza o usa el botón para registrar uno."
+                                   HorizontalOptions="Center"
+                                   TextColor="{StaticResource SlateGray}" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </RefreshView>
+
+            <Button Grid.Row="2"
+                    Margin="20,8,20,16"
+                    Text="+ Registrar movimiento"
+                    BackgroundColor="{StaticResource Emerald}"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="26"
+                    HeightRequest="52"
+                    Command="{Binding NuevoCommand}" />
+        </Grid>
+
+        <controls:BottomNavBar ActiveTab="Movimientos" VerticalOptions="End" />
+    </Grid>
+</ContentPage>
