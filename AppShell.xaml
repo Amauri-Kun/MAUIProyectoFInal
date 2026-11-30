@@ -5,38 +5,30 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:MoneyTrackApp.Views"
     Shell.FlyoutBehavior="Disabled"
-    Shell.TabBarBackgroundColor="#FFFFFF"
-    Shell.TabBarForegroundColor="#10B981"
-    Shell.TabBarTitleColor="#10B981"
-    Shell.TabBarUnselectedColor="#9CA3AF"
+    Shell.TabBarIsVisible="False"
+    Shell.NavBarIsVisible="False"
     Title="MoneyTrack">
 
     <TabBar>
-        <!-- 1. Inicio (Pantalla por defecto al abrir la app) -->
+        <!-- 1. Inicio -->
         <ShellContent
             Title="Inicio"
             Route="DashboardPage"
             ContentTemplate="{DataTemplate views:DashboardPage}" />
 
-        <!-- 2. Movimientos -->
+        <!-- 2. Movimientos (cambia a views:MovimientosPage cuando la crees) -->
         <ShellContent
             Title="Movimientos"
             Route="MovimientosPage"
             ContentTemplate="{DataTemplate views:DashboardPage}" />
 
-        <!-- 3. Botón central para agregar movimiento -->
-        <ShellContent
-            Title="+"
-            Route="NuevoMovimiento"
-            ContentTemplate="{DataTemplate views:DashboardPage}" />
-
-        <!-- 4. Presupuestos -->
+        <!-- 3. Presupuestos (cambia a views:PresupuestosPage cuando la crees) -->
         <ShellContent
             Title="Presupuestos"
             Route="PresupuestosPage"
             ContentTemplate="{DataTemplate views:DashboardPage}" />
 
-        <!-- 5. Análisis -->
+        <!-- 4. Análisis (cambia a views:AnalisisPage cuando la crees) -->
         <ShellContent
             Title="Análisis"
             Route="AnalisisPage"

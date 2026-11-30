@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MoneyTrackApp.Controls.BottomNavBar"
+             x:Name="ThisControl"
+             HeightRequest="88"
+             VerticalOptions="End">
+
+    <Grid RowDefinitions="20, 68">
+        
+        <!-- Fondo blanco de la barra inferior -->
+        <Border Grid.Row="1"
+                BackgroundColor="#FFFFFF"
+                Stroke="#E5E7EB"
+                StrokeThickness="1"
+                Padding="0,6,0,6">
+            <Border.Shadow>
+                <Shadow Brush="#000000" Offset="0,-2" Radius="10" Opacity="0.06" />
+            </Border.Shadow>
+
+            <!-- 5 columnas equitativas -->
+            <Grid ColumnDefinitions="*,*,*,*,*">
+
+                <!-- 1. Inicio -->
+                <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnInicioTapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label x:Name="IconInicio" Text="&#xe9b0;" FontFamily="MaterialIcons" FontSize="24" HorizontalOptions="Center" TextColor="#046C4E"/>
+                    <Label x:Name="TextInicio" Text="Inicio" FontSize="11" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#046C4E"/>
+                </VerticalStackLayout>
+
+                <!-- 2. Movimientos (con el punto verde opcional) -->
+                <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnMovimientosTapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Grid HorizontalOptions="Center">
+                        <Label x:Name="IconMovimientos" Text="&#xef6e;" FontFamily="MaterialIcons" FontSize="24" HorizontalOptions="Center" TextColor="#374151"/>
+                        <Ellipse Fill="#046C4E" WidthRequest="7" HeightRequest="7" HorizontalOptions="End" VerticalOptions="Start" Margin="0,1,-2,0"/>
+                    </Grid>
+                    <Label x:Name="TextMovimientos" Text="Movimientos" FontSize="11" HorizontalOptions="Center" TextColor="#374151"/>
+                </VerticalStackLayout>
+
+                <!-- Columna 2 vacía (espacio para el botón flotante) -->
+
+                <!-- 4. Presupuestos -->
+                <VerticalStackLayout Grid.Column="3" HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPresupuestosTapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label x:Name="IconPresupuestos" Text="&#xe850;" FontFamily="MaterialIcons" FontSize="24" HorizontalOptions="Center" TextColor="#374151"/>
+                    <Label x:Name="TextPresupuestos" Text="Presupuestos" FontSize="11" HorizontalOptions="Center" TextColor="#374151"/>
+                </VerticalStackLayout>
+
+                <!-- 5. Análisis -->
+                <VerticalStackLayout Grid.Column="4" HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnAnalisisTapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label x:Name="IconAnalisis" Text="&#xe6e1;" FontFamily="MaterialIcons" FontSize="24" HorizontalOptions="Center" TextColor="#374151"/>
+                    <Label x:Name="TextAnalisis" Text="Análisis" FontSize="11" HorizontalOptions="Center" TextColor="#374151"/>
+                </VerticalStackLayout>
+
+            </Grid>
+        </Border>
+
+        <!-- 3. Botón Central Flotante (+) -->
+        <Border Grid.Row="0" Grid.RowSpan="2"
+                WidthRequest="58"
+                HeightRequest="58"
+                StrokeShape="RoundRectangle 29"
+                StrokeThickness="0"
+                BackgroundColor="#046C4E"
+                HorizontalOptions="Center"
+                VerticalOptions="Start"
+                Margin="0,4,0,0">
+            <Border.Shadow>
+                <Shadow Brush="#046C4E" Offset="0,4" Radius="10" Opacity="0.35" />
+            </Border.Shadow>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnAgregarTapped" />
+            </Border.GestureRecognizers>
+            <Label Text="&#xe145;"
+                   FontFamily="MaterialIcons"
+                   FontSize="30"
+                   TextColor="#FFFFFF"
+                   HorizontalOptions="Center"
+                   VerticalOptions="Center" />
+        </Border>
+
+    </Grid>
+</ContentView>
