@@ -26,6 +26,21 @@ public class InverseBoolConverter : IValueConverter
         => value is bool b ? !b : value;
 }
 
+public class HexToColorConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var hex = value?.ToString();
+        if (string.IsNullOrWhiteSpace(hex))
+            return Color.FromArgb("#046C4E");
+        try { return Color.FromArgb(hex); }
+        catch { return Color.FromArgb("#046C4E"); }
+    }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
 public class ProgressToWidthConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)

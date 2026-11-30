@@ -12,4 +12,9 @@ public static class ApiConstants
 #else
     public const string BaseUrl = "http://localhost:5142/";
 #endif
+
+    /// <summary>
+    /// Opcional: si está vacío se usa diagnóstico local.
+    /// </summary>
+    public const string OpenAiApiKey = "";
 }

@@ -1,10 +1,12 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using LiveChartsCore.SkiaSharpView.Maui;
+using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
 using MoneyTrackApp.Helpers;
 using MoneyTrackApp.Services;
 using MoneyTrackApp.ViewModels;
 using MoneyTrackApp.Views;
 using Plugin.Firebase.Auth;
+using SkiaSharp.Views.Maui.Controls.Hosting;
 #if ANDROID
 using Plugin.Firebase.Core.Platforms.Android;
 using Plugin.Firebase.Auth.Google;
@@ -19,6 +21,8 @@ public static class MauiProgram
 		var builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
+			.UseSkiaSharp()
+			.UseLiveCharts()
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -36,8 +40,10 @@ public static class MauiProgram
 		builder.Services.AddHttpClient<CategoriaApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<CuentaApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<PresupuestoApiService>(ConfigureHttpClient);
+		builder.Services.AddHttpClient<DiagnosticoService>();
 
 		builder.Services.AddTransient<AnalisisService>();
+		builder.Services.AddTransient<ReportePdfService>();
 
 		builder.Services.AddTransient<DashboardViewModel>();
 		builder.Services.AddTransient<MovimientosViewModel>();

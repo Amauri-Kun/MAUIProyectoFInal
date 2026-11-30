@@ -5,6 +5,8 @@ namespace MoneyTrackApp.Views;
 
 public partial class AnalisisPage : ContentPage
 {
+    private readonly AnalisisViewModel _vm;
+
     public AnalisisPage() : this(ServiceHelper.GetService<AnalisisViewModel>())
     {
     }
@@ -12,6 +14,13 @@ public partial class AnalisisPage : ContentPage
     public AnalisisPage(AnalisisViewModel vm)
     {
         InitializeComponent();
-        BindingContext = vm;
+        BindingContext = _vm = vm;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (!_vm.EstaEjecutando && _vm.Progreso < 1)
+            await _vm.EjecutarCommand.ExecuteAsync(null);
     }
 }
