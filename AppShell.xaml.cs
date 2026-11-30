@@ -8,5 +8,6 @@ public partial class AppShell : Shell
 	{
 		InitializeComponent();
 		Routing.RegisterRoute(nameof(MovimientoFormPage), typeof(MovimientoFormPage));
+		Routing.RegisterRoute(nameof(ProfilePage), typeof(ProfilePage));
 	}
 }

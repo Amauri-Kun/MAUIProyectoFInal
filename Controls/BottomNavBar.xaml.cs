@@ -30,7 +30,7 @@ public partial class BottomNavBar : ContentView
 
         SetStyle(IconInicio, TextInicio, activeTab == "Inicio", activeColor, inactiveColor);
         SetStyle(IconMovimientos, TextMovimientos, activeTab == "Movimientos", activeColor, inactiveColor);
-        SetStyle(IconPresupuestos, TextPresupuestos, activeTab == "Presupuestos", activeColor, inactiveColor);
+        SetStyle(IconPresupuestos, TextPresupuestos, activeTab == "Presupuesto", activeColor, inactiveColor);
         SetStyle(IconAnalisis, TextAnalisis, activeTab == "Analisis", activeColor, inactiveColor);
     }
 
@@ -47,8 +47,5 @@ public partial class BottomNavBar : ContentView
     private async void OnAnalisisTapped(object? sender, TappedEventArgs e) => await Shell.Current.GoToAsync("//AnalisisPage");
 
     private async void OnAgregarTapped(object? sender, TappedEventArgs e)
-    {
-        // await Shell.Current.GoToAsync(nameof(Views.MovimientoFormPage));
-        await Task.CompletedTask;
-    }
+        => await Shell.Current.GoToAsync(nameof(Views.MovimientoFormPage));
 }

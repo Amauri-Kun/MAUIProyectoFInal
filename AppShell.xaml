@@ -20,11 +20,11 @@
             Route="MovimientosPage"
             ContentTemplate="{DataTemplate views:MovimientosPage}" />
 
-        <!-- Placeholder hasta crear las páginas -->
         <ShellContent
-            Title="Presupuestos"
+            Title="Presupuesto"
             Route="PresupuestosPage"
-            ContentTemplate="{DataTemplate views:DashboardPage}" />
+            ContentTemplate="{DataTemplate views:PresupuestosPage}" />
+
 
         <ShellContent
             Title="Análisis"

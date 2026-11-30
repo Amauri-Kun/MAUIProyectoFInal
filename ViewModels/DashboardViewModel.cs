@@ -63,11 +63,11 @@ public partial class DashboardViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    private async Task TransferirInfoAsync()
+    private async Task IrANuevoAhorroAsync()
     {
         await Shell.Current.DisplayAlertAsync(
-            "Transferencias",
-            "Las transferencias existen como clase de dominio (herencia). El flujo UI completo queda fuera de V1.",
+            "Ahorro",
+            "El tipo Ahorro existe como clase de dominio (herencia de MovimientoBase, hermana de Gasto e Ingreso). El flujo UI completo se conectará con el formulario.",
             "OK");
     }
 

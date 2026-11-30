@@ -50,7 +50,7 @@
                         <TapGestureRecognizer Tapped="OnPresupuestosTapped" />
                     </VerticalStackLayout.GestureRecognizers>
                     <Label x:Name="IconPresupuestos" Text="&#xe850;" FontFamily="MaterialIcons" FontSize="24" HorizontalOptions="Center" TextColor="#374151"/>
-                    <Label x:Name="TextPresupuestos" Text="Presupuestos" FontSize="11" HorizontalOptions="Center" TextColor="#374151"/>
+                    <Label x:Name="TextPresupuestos" Text="Presupuesto" FontSize="11" HorizontalOptions="Center" TextColor="#374151"/>
                 </VerticalStackLayout>
 
                 <!-- 5. Análisis -->

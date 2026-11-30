@@ -20,6 +20,8 @@
     <Color x:Key="PrimaryContainer">#131B2E</Color>
 
     <Color x:Key="Emerald">#10B981</Color>
+    <!-- Verde del botón flotante central (BottomNavBar) -->
+    <Color x:Key="BrandGreen">#046C4E</Color>
     <Color x:Key="Secondary">#006C49</Color>
     <Color x:Key="OnSecondary">#FFFFFF</Color>
     <Color x:Key="SecondaryContainer">#6CF8BB</Color>

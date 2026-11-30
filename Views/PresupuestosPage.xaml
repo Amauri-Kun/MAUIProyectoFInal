@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MoneyTrackApp.ViewModels"
+             xmlns:dto="clr-namespace:MoneyTrackApp.Dtos"
+             xmlns:conv="clr-namespace:MoneyTrackApp.Converters"
+             xmlns:controls="clr-namespace:MoneyTrackApp.Controls"
+             x:Class="MoneyTrackApp.Views.PresupuestosPage"
+             x:DataType="vm:PresupuestosViewModel"
+             BackgroundColor="{StaticResource Background}"
+             Shell.NavBarIsVisible="False"
+             Title="Presupuesto">
+
+    <ContentPage.Resources>
+        <conv:BoolToColorConverter x:Key="BoolToColor" />
+        <conv:ProgressToWidthConverter x:Key="ProgressWidth" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:TopNavBar TitleText="MoneyTrack" />
+
+        <Grid Grid.Row="1">
+            <RefreshView IsRefreshing="{Binding IsBusy}"
+                         Command="{Binding CargarCommand}">
+                <ScrollView>
+                    <VerticalStackLayout Padding="20,8,20,105" Spacing="16">
+                        <Label Text="Presupuesto"
+                               FontAttributes="Bold"
+                               FontSize="26"
+                               TextColor="{StaticResource OnSurface}" />
+
+                        <Border BackgroundColor="{StaticResource DeepMarine}" StrokeThickness="0" Padding="20">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="28" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="PRESUPUESTO MENSUAL"
+                                           TextColor="#94A3B8"
+                                           FontSize="11"
+                                           CharacterSpacing="1" />
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="#064E3B"
+                                            StrokeThickness="0"
+                                            Padding="10,4">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+                                        <Label Text="{Binding MesEtiqueta}"
+                                               TextColor="{StaticResource Emerald}"
+                                               FontSize="11"
+                                               FontAttributes="Bold" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{Binding PresupuestoTotal, StringFormat='${0:N2}'}"
+                                       TextColor="White"
+                                       FontAttributes="Bold"
+                                       FontSize="30" />
+                                <ProgressBar Progress="{Binding PorcentajeUsado}"
+                                             ProgressColor="{StaticResource Emerald}" />
+                                <Grid ColumnDefinitions="*,*">
+                                    <VerticalStackLayout>
+                                        <Label Text="Gastado" TextColor="#94A3B8" FontSize="12" />
+                                        <Label Text="{Binding GastadoTotal, StringFormat='${0:N2}'}"
+                                               TextColor="{StaticResource Crimson}"
+                                               FontAttributes="Bold" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="Disponible" TextColor="#94A3B8" FontSize="12" />
+                                        <Label Text="{Binding DisponibleTotal, StringFormat='${0:N2}'}"
+                                               TextColor="{StaticResource Emerald}"
+                                               FontAttributes="Bold" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <HorizontalStackLayout Spacing="8">
+                            <Button Text="Todos"
+                                    CornerRadius="18"
+                                    HeightRequest="36"
+                                    Padding="14,0"
+                                    BackgroundColor="{StaticResource DeepMarine}"
+                                    TextColor="White"
+                                    Command="{Binding CambiarFiltroCommand}"
+                                    CommandParameter="Todos" />
+                            <Button Text="En rango"
+                                    CornerRadius="18"
+                                    HeightRequest="36"
+                                    Padding="14,0"
+                                    BackgroundColor="White"
+                                    TextColor="{StaticResource SlateGray}"
+                                    BorderColor="#CBD5E1"
+                                    BorderWidth="1"
+                                    Command="{Binding CambiarFiltroCommand}"
+                                    CommandParameter="En rango" />
+                            <Button Text="Por agotar"
+                                    CornerRadius="18"
+                                    HeightRequest="36"
+                                    Padding="14,0"
+                                    BackgroundColor="White"
+                                    TextColor="{StaticResource SlateGray}"
+                                    BorderColor="#CBD5E1"
+                                    BorderWidth="1"
+                                    Command="{Binding CambiarFiltroCommand}"
+                                    CommandParameter="Por agotar" />
+                        </HorizontalStackLayout>
+
+                        <Label Text="Presupuesto por categoría"
+                               FontAttributes="Bold"
+                               FontSize="18"
+                               TextColor="{StaticResource OnSurface}" />
+
+                        <CollectionView ItemsSource="{Binding Presupuestos}" SelectionMode="None">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="dto:PresupuestoVsGastoDto">
+                                    <Border Stroke="#E2E8F0"
+                                            StrokeThickness="1"
+                                            BackgroundColor="White"
+                                            Margin="0,0,0,10"
+                                            Padding="14">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="18" />
+                                        </Border.StrokeShape>
+                                        <VerticalStackLayout Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding NombreCategoria}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="16"
+                                                       TextColor="{StaticResource OnSurface}" />
+                                                <Border Grid.Column="1"
+                                                        Padding="8,4"
+                                                        StrokeThickness="0"
+                                                        BackgroundColor="{Binding EnAlerta, Converter={StaticResource BoolToColor}, ConverterParameter='#FEE2E2|#ECFDF5'}">
+                                                    <Border.StrokeShape>
+                                                        <RoundRectangle CornerRadius="12" />
+                                                    </Border.StrokeShape>
+                                                    <Label Text="{Binding PorcentajeTexto}"
+                                                           FontSize="11"
+                                                           FontAttributes="Bold"
+                                                           TextColor="{Binding EnAlerta, Converter={StaticResource BoolToColor}, ConverterParameter='#EF4444|#059669'}" />
+                                                </Border>
+                                            </Grid>
+                                            <Label Text="{Binding ResumenGasto}"
+                                                   TextColor="{StaticResource SlateGray}"
+                                                   FontSize="13" />
+                                            <ProgressBar Progress="{Binding PorcentajeUsado}"
+                                                         ProgressColor="{Binding EnAlerta, Converter={StaticResource BoolToColor}, ConverterParameter='#EF4444|#10B981'}" />
+                                            <Label Text="{Binding Diferencia, StringFormat='Disponible: ${0:N2}'}"
+                                                   FontSize="12"
+                                                   TextColor="{StaticResource OnSurfaceVariant}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <Label Text="{Binding ErrorMessage}"
+                               TextColor="{StaticResource Crimson}"
+                               IsVisible="{Binding HasError}" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </RefreshView>
+
+            <controls:BottomNavBar ActiveTab="Presupuesto" VerticalOptions="End" />
+        </Grid>
+    </Grid>
+</ContentPage>
