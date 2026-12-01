@@ -1,4 +1,5 @@
-﻿using LiveChartsCore.SkiaSharpView.Maui;
+﻿using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Maui;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
 using MoneyTrackApp.Helpers;
@@ -22,7 +23,8 @@ public static class MauiProgram
 		builder
 			.UseMauiApp<App>()
 			.UseSkiaSharp()
-			.UseLiveCharts()
+			// Forzar tema claro: sin esto, LiveCharts sigue el dark mode del sistema (fondo negro).
+			.UseLiveCharts(config => config.AddLightTheme())
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
