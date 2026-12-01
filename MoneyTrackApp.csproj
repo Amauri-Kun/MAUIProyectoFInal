@@ -47,6 +47,15 @@
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
 
+	<!-- Keystore compartido: misma SHA-1 en Firebase para todo el equipo / revisión del Dr. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<AndroidKeyStore>True</AndroidKeyStore>
+		<AndroidSigningKeyStore>$(MSBuildThisFileDirectory)Platforms\Android\moneytrack-debug.keystore</AndroidSigningKeyStore>
+		<AndroidSigningStorePass>moneytrack123</AndroidSigningStorePass>
+		<AndroidSigningKeyAlias>moneytrackdebug</AndroidSigningKeyAlias>
+		<AndroidSigningKeyPass>moneytrack123</AndroidSigningKeyPass>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- App Icon: ForegroundScale deja margen para el recorte circular de Android -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\app_icon.png" Color="#046C4E" ForegroundScale="0.55" BaseSize="128,128" />

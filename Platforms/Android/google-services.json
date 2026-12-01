@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "1047649378996-f0tblmeft70udanb5lv10n3u6crkgiis.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.companyname.moneytrackapp",
+            "certificate_hash": "9d4c3350807695feb70ee753f17e357ecdf35098"
+          }
+        },
+        {
+          "client_id": "1047649378996-fqj41dl9qhjn80leclprsrjba7nfjcpm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.companyname.moneytrackapp",
+            "certificate_hash": "428e358cfe3453420098b08f8418e6fe14d48479"
+          }
+        },
+        {
           "client_id": "1047649378996-ftammhpapi9l64va4iatnh7d8jhsqmus.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
