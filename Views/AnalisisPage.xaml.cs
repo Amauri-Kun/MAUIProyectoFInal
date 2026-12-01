@@ -17,10 +17,5 @@ public partial class AnalisisPage : ContentPage
         BindingContext = _vm = vm;
     }
 
-    protected override async void OnAppearing()
-    {
-        base.OnAppearing();
-        if (!_vm.EstaEjecutando && _vm.Progreso < 1)
-            await _vm.EjecutarCommand.ExecuteAsync(null);
-    }
+    // Sin auto-ejecutar: análisis y predicción solo por clic del usuario.
 }

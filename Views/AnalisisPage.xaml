@@ -241,6 +241,99 @@
                                         IsEnabled="{Binding EstaEjecutando}"
                                         Command="{Binding CancelarCommand}" />
                             </Grid>
+                            <Button Text="Predicción"
+                                    BackgroundColor="{StaticResource DeepMarine}"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    CornerRadius="24"
+                                    HeightRequest="48"
+                                    IsEnabled="{Binding EstaEjecutando, Converter={StaticResource InverseBool}}"
+                                    Command="{Binding PrediccionCommand}" />
+                            <Label Text="Simula 3 escenarios a 5 años (pesimista, realista y optimista) con hilos en paralelo."
+                                   FontSize="12"
+                                   TextColor="{StaticResource SlateGray}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Predicción 5 años -->
+                    <Border BackgroundColor="White"
+                            Stroke="#E2E8F0"
+                            Padding="16"
+                            IsVisible="{Binding HayPrediccion}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="18" />
+                        </Border.StrokeShape>
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="Predicción a 5 años"
+                                   FontAttributes="Bold"
+                                   FontSize="18"
+                                   TextColor="{StaticResource OnSurface}" />
+                            <Label Text="{Binding ResumenPrediccion}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource SlateGray}" />
+
+                            <Border BackgroundColor="#FEF2F2"
+                                    Stroke="#FECACA"
+                                    Padding="12"
+                                    IsVisible="{Binding HayAlertaQuiebre}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="14" />
+                                </Border.StrokeShape>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Punto de quiebre"
+                                           FontAttributes="Bold"
+                                           TextColor="{StaticResource Crimson}" />
+                                    <Label Text="{Binding AlertaQuiebre}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource OnSurface}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <Border BackgroundColor="#FEF2F2" Stroke="#FECACA" Padding="10">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="Pesimista" FontSize="11" TextColor="{StaticResource Crimson}" FontAttributes="Bold" />
+                                        <Label Text="{Binding PatrimonioPesimista}" FontAttributes="Bold" FontSize="15" TextColor="{StaticResource OnSurface}" />
+                                        <Label Text="{Binding ResumenPesimista}" FontSize="10" TextColor="{StaticResource SlateGray}" LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="1" BackgroundColor="#F8FAFC" Stroke="#E2E8F0" Padding="10">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="Realista" FontSize="11" TextColor="{StaticResource DeepMarine}" FontAttributes="Bold" />
+                                        <Label Text="{Binding PatrimonioRealista}" FontAttributes="Bold" FontSize="15" TextColor="{StaticResource OnSurface}" />
+                                        <Label Text="{Binding ResumenRealista}" FontSize="10" TextColor="{StaticResource SlateGray}" LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Border>
+                                <Border Grid.Column="2" BackgroundColor="#ECFDF5" Stroke="#A7F3D0" Padding="10">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="Optimista" FontSize="11" TextColor="{StaticResource BrandGreen}" FontAttributes="Bold" />
+                                        <Label Text="{Binding PatrimonioOptimista}" FontAttributes="Bold" FontSize="15" TextColor="{StaticResource OnSurface}" />
+                                        <Label Text="{Binding ResumenOptimista}" FontSize="10" TextColor="{StaticResource SlateGray}" LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+
+                            <Label Text="{Binding ImpactoCategoriaTexto}"
+                                   FontSize="13"
+                                   TextColor="{StaticResource OnSurface}" />
+
+                            <Label Text="Patrimonio proyectado por año"
+                                   FontAttributes="Bold"
+                                   TextColor="{StaticResource OnSurface}" />
+                            <lvc:CartesianChart HeightRequest="240"
+                                                Series="{Binding LineSeriesPrediccion}"
+                                                XAxes="{Binding XAxesPrediccion}"
+                                                YAxes="{Binding YAxesPrediccion}"
+                                                LegendPosition="Bottom" />
                         </VerticalStackLayout>
                     </Border>
 

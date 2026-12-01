@@ -14,8 +14,10 @@ public partial class AnalisisViewModel : BaseViewModel
 {
     private readonly AnalisisService _analisisService;
     private readonly DiagnosticoService _diagnosticoService;
+    private readonly PrediccionService _prediccionService;
     private CancellationTokenSource? _cts;
     private AnalisisResultado? _ultimoResultado;
+    private PrediccionResultado? _ultimaPrediccion;
 
     [ObservableProperty] private PeriodoAnalisis periodoSeleccionado = PeriodoAnalisis.EsteMes;
     [ObservableProperty] private bool filtroEsteMes = true;
@@ -42,6 +44,19 @@ public partial class AnalisisViewModel : BaseViewModel
     [ObservableProperty] private string flujoNetoTexto = "Sin datos";
     [ObservableProperty] private bool flujoEsSuperavit = true;
     [ObservableProperty] private bool hayAlertas;
+
+    // Predicción
+    [ObservableProperty] private bool hayPrediccion;
+    [ObservableProperty] private string patrimonioPesimista = "$0";
+    [ObservableProperty] private string patrimonioRealista = "$0";
+    [ObservableProperty] private string patrimonioOptimista = "$0";
+    [ObservableProperty] private string resumenPesimista = string.Empty;
+    [ObservableProperty] private string resumenRealista = string.Empty;
+    [ObservableProperty] private string resumenOptimista = string.Empty;
+    [ObservableProperty] private string resumenPrediccion = string.Empty;
+    [ObservableProperty] private string impactoCategoriaTexto = string.Empty;
+    [ObservableProperty] private string? alertaQuiebre;
+    [ObservableProperty] private bool hayAlertaQuiebre;
 
     public ObservableCollection<GastoCategoriaUiItem> DesgloseGastos { get; } = new();
     public ObservableCollection<AlertaPresupuestoItem> Alertas { get; } = new();
@@ -92,12 +107,62 @@ public partial class AnalisisViewModel : BaseViewModel
         }
     ];
 
+    [ObservableProperty] private ISeries[] lineSeriesPrediccion =
+    [
+        new LineSeries<double>
+        {
+            Name = "Pesimista",
+            Values = [0, 0, 0, 0, 0],
+            Fill = null,
+            GeometrySize = 8,
+            Stroke = new SolidColorPaint(SKColor.Parse("#EF4444")) { StrokeThickness = 3 }
+        },
+        new LineSeries<double>
+        {
+            Name = "Realista",
+            Values = [0, 0, 0, 0, 0],
+            Fill = null,
+            GeometrySize = 8,
+            Stroke = new SolidColorPaint(SKColor.Parse("#0F172A")) { StrokeThickness = 3 }
+        },
+        new LineSeries<double>
+        {
+            Name = "Optimista",
+            Values = [0, 0, 0, 0, 0],
+            Fill = null,
+            GeometrySize = 8,
+            Stroke = new SolidColorPaint(SKColor.Parse("#10B981")) { StrokeThickness = 3 }
+        }
+    ];
+
+    [ObservableProperty] private Axis[] xAxesPrediccion =
+    [
+        new Axis
+        {
+            Labels = ["Año 1", "Año 2", "Año 3", "Año 4", "Año 5"],
+            LabelsPaint = new SolidColorPaint(SKColor.Parse("#64748B")),
+            SeparatorsPaint = new SolidColorPaint(SKColor.Parse("#E2E8F0"))
+        }
+    ];
+
+    [ObservableProperty] private Axis[] yAxesPrediccion =
+    [
+        new Axis
+        {
+            Labeler = v => $"${v:N0}",
+            LabelsPaint = new SolidColorPaint(SKColor.Parse("#64748B")),
+            SeparatorsPaint = new SolidColorPaint(SKColor.Parse("#E2E8F0"))
+        }
+    ];
+
     public AnalisisViewModel(
         AnalisisService analisisService,
-        DiagnosticoService diagnosticoService)
+        DiagnosticoService diagnosticoService,
+        PrediccionService prediccionService)
     {
         _analisisService = analisisService;
         _diagnosticoService = diagnosticoService;
+        _prediccionService = prediccionService;
         Title = "Análisis";
     }
 
@@ -182,6 +247,157 @@ public partial class AnalisisViewModel : BaseViewModel
         {
             EstaEjecutando = false;
         }
+    }
+
+    [RelayCommand]
+    private async Task PrediccionAsync()
+    {
+        if (EstaEjecutando) return;
+
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+
+        EstaEjecutando = true;
+        Progreso = 0;
+        ProgresoTexto = "0%";
+        Estado = "Preparando bases para predicción...";
+        HasError = false;
+        HayPrediccion = false;
+
+        var progress = new Progress<int>(pct =>
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Progreso = pct / 100.0;
+                ProgresoTexto = $"{pct}%";
+                Estado = $"Simulando escenarios... {pct}%";
+            });
+        });
+
+        try
+        {
+            if (_ultimoResultado is null)
+            {
+                Estado = "Calculando hábitos actuales...";
+                var baseAnalisis = await _analisisService.EjecutarAsync(
+                    PeriodoAnalisis.EsteMes,
+                    new Progress<int>(_ => { }),
+                    _cts.Token);
+                _ultimoResultado = baseAnalisis;
+                MainThread.BeginInvokeOnMainThread(() =>
+                    AplicarResultado(baseAnalisis, "Bases listas para la predicción a 5 años."));
+            }
+
+            var (ingreso, gasto, ahorro, cat, gastoCat) = ResolverBasesMensuales(_ultimoResultado);
+
+            Estado = "Simulando 3 escenarios a 5 años...";
+            var prediccion = await _prediccionService.SimularAsync(
+                ingreso, gasto, ahorro, cat, gastoCat, progress, _cts.Token);
+
+            _ultimaPrediccion = prediccion;
+
+            MainThread.BeginInvokeOnMainThread(() => AplicarPrediccion(prediccion));
+        }
+        catch (OperationCanceledException)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Estado = "Predicción cancelada";
+                HayPrediccion = false;
+            });
+        }
+        catch (Exception ex)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                HasError = true;
+                ErrorMessage = ex.Message;
+                Estado = "Error en la predicción";
+            });
+        }
+        finally
+        {
+            EstaEjecutando = false;
+        }
+    }
+
+    private static (decimal Ingreso, decimal Gasto, decimal Ahorro, string Categoria, decimal GastoCat)
+        ResolverBasesMensuales(AnalisisResultado r)
+    {
+        var meses = Math.Max(1, r.PeriodoEtiqueta.Contains("3", StringComparison.OrdinalIgnoreCase)
+            ? 3
+            : r.PeriodoEtiqueta.StartsWith("Año", StringComparison.OrdinalIgnoreCase)
+                ? Math.Max(1, DateTime.Now.Month)
+                : 1);
+
+        // Si el etiqueta no ayuda, usar 1 mes cuando los totales parecen mensuales
+        if (r.FlujoMensual.Count > 0)
+        {
+            var ultimo = r.FlujoMensual[^1];
+            var ingreso = ultimo.Ingresos > 0 ? ultimo.Ingresos : r.TotalIngresos / meses;
+            var gasto = ultimo.Gastos > 0 ? ultimo.Gastos : r.TotalGastos / meses;
+            var gastoCat = r.CategoriaMayorMonto / meses;
+            var ahorro = Math.Max(0, r.Balance);
+            var cat = string.IsNullOrWhiteSpace(r.CategoriaMayorNombre) ? "—" : r.CategoriaMayorNombre;
+            return (ingreso, gasto, ahorro, cat, gastoCat);
+        }
+
+        return (
+            r.TotalIngresos / meses,
+            r.TotalGastos / meses,
+            Math.Max(0, r.Balance),
+            string.IsNullOrWhiteSpace(r.CategoriaMayorNombre) ? "—" : r.CategoriaMayorNombre,
+            r.CategoriaMayorMonto / meses);
+    }
+
+    private void AplicarPrediccion(PrediccionResultado prediccion)
+    {
+        PatrimonioPesimista = prediccion.Pesimista.PatrimonioFormateado;
+        PatrimonioRealista = prediccion.Realista.PatrimonioFormateado;
+        PatrimonioOptimista = prediccion.Optimista.PatrimonioFormateado;
+        ResumenPesimista = prediccion.Pesimista.ResumenCorto;
+        ResumenRealista = prediccion.Realista.ResumenCorto;
+        ResumenOptimista = prediccion.Optimista.ResumenCorto;
+        ResumenPrediccion = prediccion.ResumenGeneral;
+        ImpactoCategoriaTexto = prediccion.ImpactoCategoriaTexto;
+        AlertaQuiebre = prediccion.AlertaQuiebre;
+        HayAlertaQuiebre = !string.IsNullOrWhiteSpace(prediccion.AlertaQuiebre);
+        HayPrediccion = true;
+
+        LineSeriesPrediccion =
+        [
+            CrearLinea("Pesimista", prediccion.Pesimista, "#EF4444"),
+            CrearLinea("Realista", prediccion.Realista, "#0F172A"),
+            CrearLinea("Optimista", prediccion.Optimista, "#10B981")
+        ];
+
+        Estado = "Predicción a 5 años completada";
+        Progreso = 1;
+        ProgresoTexto = "100%";
+    }
+
+    private static LineSeries<double> CrearLinea(string nombre, EscenarioPrediccionResultado escenario, string colorHex)
+    {
+        var valores = escenario.ProyeccionAnual
+            .OrderBy(p => p.Anio)
+            .Select(p => (double)p.PatrimonioFinAnio)
+            .ToArray();
+
+        if (valores.Length == 0)
+            valores = [0, 0, 0, 0, 0];
+
+        return new LineSeries<double>
+        {
+            Name = nombre,
+            Values = valores,
+            Fill = null,
+            GeometrySize = 10,
+            LineSmoothness = 0.35,
+            Stroke = new SolidColorPaint(SKColor.Parse(colorHex)) { StrokeThickness = 3 },
+            GeometryStroke = new SolidColorPaint(SKColor.Parse(colorHex)) { StrokeThickness = 2 },
+            GeometryFill = new SolidColorPaint(SKColors.White)
+        };
     }
 
     private void AplicarResultado(AnalisisResultado resultado, string diagnostico)
@@ -347,7 +563,10 @@ public partial class AnalisisViewModel : BaseViewModel
                 _ultimoResultado,
                 PieSeries,
                 ColumnSeries,
-                XAxes);
+                XAxes,
+                _ultimaPrediccion,
+                LineSeriesPrediccion,
+                XAxesPrediccion);
             Estado = "Reporte generado y listo para compartir";
         }
         catch (Exception ex)

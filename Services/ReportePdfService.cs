@@ -2,6 +2,7 @@ using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.SKCharts;
+using MoneyTrackApp.Dtos;
 using PdfSharpCore.Drawing;
 using PdfSharpCore.Fonts;
 using PdfSharpCore.Pdf;
@@ -18,6 +19,9 @@ public class ReportePdfService
         ISeries[] pieSeries,
         ISeries[] columnSeries,
         Axis[] xAxes,
+        PrediccionResultado? prediccion = null,
+        ISeries[]? lineSeriesPrediccion = null,
+        Axis[]? xAxesPrediccion = null,
         CancellationToken ct = default)
     {
         await EnsureFontResolverAsync();
@@ -28,6 +32,18 @@ public class ReportePdfService
 
             var imagenDona = RenderPie(pieSeries);
             var imagenBarras = RenderCartesian(columnSeries, xAxes);
+            var imagenPrediccion = prediccion is not null && lineSeriesPrediccion is { Length: > 0 }
+                ? RenderCartesian(
+                    lineSeriesPrediccion,
+                    xAxesPrediccion ??
+                    [
+                        new Axis
+                        {
+                            Labels = ["Año 1", "Año 2", "Año 3", "Año 4", "Año 5"]
+                        }
+                    ])
+                : [];
+
             var filePath = Path.Combine(
                 FileSystem.CacheDirectory,
                 $"MoneyTrack_Reporte_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");
@@ -107,6 +123,47 @@ public class ReportePdfService
                 }
             }
 
+            if (prediccion is not null)
+            {
+                var page3 = document.AddPage();
+                page3.Size = PdfSharpCore.PageSize.A4;
+                using var gfx = XGraphics.FromPdfPage(page3);
+                var fontH = new XFont("OpenSans", 13, XFontStyle.Bold);
+                var font = new XFont("OpenSans", 10, XFontStyle.Regular);
+                var brand = XColor.FromArgb(0x04, 0x6C, 0x4E);
+
+                double y = 40;
+                gfx.DrawString("Predicción multi-escenario (5 años)", fontH, new XSolidBrush(brand), 40, y);
+                y += 22;
+                y = DrawLine(gfx, font, 40, y, prediccion.ResumenGeneral);
+                y += 8;
+                y = DrawLine(gfx, font, 40, y, $"Pesimista: {prediccion.Pesimista.PatrimonioFormateado}");
+                y = DrawLine(gfx, font, 40, y, prediccion.Pesimista.ResumenCorto);
+                y = DrawLine(gfx, font, 40, y, $"Realista: {prediccion.Realista.PatrimonioFormateado}");
+                y = DrawLine(gfx, font, 40, y, prediccion.Realista.ResumenCorto);
+                y = DrawLine(gfx, font, 40, y, $"Optimista: {prediccion.Optimista.PatrimonioFormateado}");
+                y = DrawLine(gfx, font, 40, y, prediccion.Optimista.ResumenCorto);
+                y += 8;
+                y = DrawLine(gfx, font, 40, y, prediccion.ImpactoCategoriaTexto);
+
+                if (!string.IsNullOrWhiteSpace(prediccion.AlertaQuiebre))
+                {
+                    y += 10;
+                    gfx.DrawString(
+                        "Punto de quiebre",
+                        fontH,
+                        new XSolidBrush(XColor.FromArgb(0xB9, 0x1C, 0x1C)),
+                        40, y);
+                    y += 18;
+                    y = DrawLine(gfx, font, 40, y, prediccion.AlertaQuiebre!);
+                }
+
+                y += 10;
+                gfx.DrawString("Patrimonio proyectado por año", fontH, XBrushes.Black, 40, y);
+                y += 16;
+                DrawImage(gfx, page3, imagenPrediccion, 40, y, 480);
+            }
+
             document.Save(filePath);
             return filePath;
         }, ct);
@@ -122,6 +179,16 @@ public class ReportePdfService
 
     private static double DrawLine(XGraphics gfx, XFont font, double x, double y, string text)
     {
+        // Envolver texto largo básico
+        if (text.Length > 95)
+        {
+            var corte = text.LastIndexOf(' ', 95);
+            if (corte < 40) corte = 95;
+            gfx.DrawString(text[..corte].Trim(), font, XBrushes.Black, x, y);
+            gfx.DrawString(text[corte..].Trim(), font, XBrushes.Black, x, y + 14);
+            return y + 30;
+        }
+
         gfx.DrawString(text, font, XBrushes.Black, x, y);
         return y + 16;
     }

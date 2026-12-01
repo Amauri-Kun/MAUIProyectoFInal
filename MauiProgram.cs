@@ -43,6 +43,7 @@ public static class MauiProgram
 		builder.Services.AddHttpClient<DiagnosticoService>();
 
 		builder.Services.AddTransient<AnalisisService>();
+		builder.Services.AddTransient<PrediccionService>();
 		builder.Services.AddTransient<ReportePdfService>();
 
 		builder.Services.AddTransient<DashboardViewModel>();
