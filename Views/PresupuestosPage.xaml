@@ -25,13 +25,83 @@
                          Command="{Binding CargarCommand}">
                 <ScrollView>
                     <VerticalStackLayout Padding="20,8,20,105" Spacing="16">
+                        <!-- Periodo: Mensual / Anual -->
+                        <HorizontalStackLayout Spacing="28" HorizontalOptions="Start">
+                            <Label Text="Mensual"
+                                   FontSize="15"
+                                   TextColor="{Binding ColorMensual}"
+                                   FontAttributes="{Binding AttrMensual}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SeleccionarMensualCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Label Text="Anual"
+                                   FontSize="15"
+                                   TextColor="{Binding ColorAnual}"
+                                   FontAttributes="{Binding AttrAnual}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SeleccionarAnualCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </HorizontalStackLayout>
+
+                        <!-- Navegación de mes / año -->
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Border WidthRequest="36"
+                                    HeightRequest="36"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{StaticResource SurfaceLowest}"
+                                    VerticalOptions="Center">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PeriodoAnteriorCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="&#xe5cb;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
+                                       TextColor="{StaticResource OnSurface}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Grid.Column="1"
+                                   Text="{Binding PeriodoEtiqueta}"
+                                   FontAttributes="Bold"
+                                   FontSize="16"
+                                   TextColor="{StaticResource OnSurface}"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalOptions="Center" />
+
+                            <Border Grid.Column="2"
+                                    WidthRequest="36"
+                                    HeightRequest="36"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{StaticResource SurfaceLowest}"
+                                    VerticalOptions="Center">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PeriodoSiguienteCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="&#xe5cc;"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="22"
+                                       TextColor="{StaticResource OnSurface}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+
                         <Border BackgroundColor="{StaticResource DeepMarine}" StrokeThickness="0" Padding="20">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="28" />
                             </Border.StrokeShape>
                             <VerticalStackLayout Spacing="12">
                                 <Grid ColumnDefinitions="*,Auto">
-                                    <Label Text="PRESUPUESTO MENSUAL"
+                                    <Label Text="{Binding TituloPresupuesto}"
                                            TextColor="#94A3B8"
                                            FontSize="11"
                                            CharacterSpacing="1" />
@@ -42,7 +112,7 @@
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="12" />
                                         </Border.StrokeShape>
-                                        <Label Text="{Binding MesEtiqueta}"
+                                        <Label Text="{Binding PeriodoEtiqueta}"
                                                TextColor="{StaticResource Emerald}"
                                                FontSize="11"
                                                FontAttributes="Bold" />
@@ -97,43 +167,91 @@
                             </HorizontalStackLayout>
                         </Border>
 
-                        <HorizontalStackLayout Spacing="8">
-                            <Button Text="Todos"
-                                    CornerRadius="18"
-                                    HeightRequest="36"
-                                    Padding="14,0"
-                                    BackgroundColor="{StaticResource DeepMarine}"
-                                    TextColor="White"
-                                    Command="{Binding CambiarFiltroCommand}"
-                                    CommandParameter="Todos" />
-                            <Button Text="En rango"
-                                    CornerRadius="18"
-                                    HeightRequest="36"
-                                    Padding="14,0"
-                                    BackgroundColor="White"
-                                    TextColor="{StaticResource SlateGray}"
-                                    BorderColor="#CBD5E1"
-                                    BorderWidth="1"
-                                    Command="{Binding CambiarFiltroCommand}"
-                                    CommandParameter="En rango" />
-                            <Button Text="Por agotar"
-                                    CornerRadius="18"
-                                    HeightRequest="36"
-                                    Padding="14,0"
-                                    BackgroundColor="White"
-                                    TextColor="{StaticResource SlateGray}"
-                                    BorderColor="#CBD5E1"
-                                    BorderWidth="1"
-                                    Command="{Binding CambiarFiltroCommand}"
-                                    CommandParameter="Por agotar" />
-                        </HorizontalStackLayout>
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="8">
+                                <Button Text="Todos"
+                                        CornerRadius="18"
+                                        HeightRequest="36"
+                                        Padding="14,0"
+                                        BackgroundColor="White"
+                                        TextColor="{StaticResource SlateGray}"
+                                        BorderColor="#CBD5E1"
+                                        BorderWidth="1"
+                                        Command="{Binding CambiarFiltroCommand}"
+                                        CommandParameter="Todos">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Filtro}" Value="Todos">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource DeepMarine}" />
+                                            <Setter Property="TextColor" Value="White" />
+                                            <Setter Property="BorderWidth" Value="0" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Text="En rango"
+                                        CornerRadius="18"
+                                        HeightRequest="36"
+                                        Padding="14,0"
+                                        BackgroundColor="White"
+                                        TextColor="{StaticResource SlateGray}"
+                                        BorderColor="#CBD5E1"
+                                        BorderWidth="1"
+                                        Command="{Binding CambiarFiltroCommand}"
+                                        CommandParameter="En rango">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Filtro}" Value="En rango">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource DeepMarine}" />
+                                            <Setter Property="TextColor" Value="White" />
+                                            <Setter Property="BorderWidth" Value="0" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Text="Por agotar"
+                                        CornerRadius="18"
+                                        HeightRequest="36"
+                                        Padding="14,0"
+                                        BackgroundColor="White"
+                                        TextColor="{StaticResource SlateGray}"
+                                        BorderColor="#CBD5E1"
+                                        BorderWidth="1"
+                                        Command="{Binding CambiarFiltroCommand}"
+                                        CommandParameter="Por agotar">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Filtro}" Value="Por agotar">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource DeepMarine}" />
+                                            <Setter Property="TextColor" Value="White" />
+                                            <Setter Property="BorderWidth" Value="0" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Text="Categorías"
+                                        CornerRadius="18"
+                                        HeightRequest="36"
+                                        Padding="14,0"
+                                        BackgroundColor="White"
+                                        TextColor="{StaticResource SlateGray}"
+                                        BorderColor="#CBD5E1"
+                                        BorderWidth="1"
+                                        Command="{Binding CambiarFiltroCommand}"
+                                        CommandParameter="Categorías">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Filtro}" Value="Categorías">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource DeepMarine}" />
+                                            <Setter Property="TextColor" Value="White" />
+                                            <Setter Property="BorderWidth" Value="0" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </HorizontalStackLayout>
+                        </ScrollView>
 
-                        <Label Text="Categorías del mes"
+                        <Label Text="{Binding TituloLista}"
                                FontAttributes="Bold"
                                FontSize="18"
                                TextColor="{StaticResource OnSurface}" />
 
-                        <CollectionView ItemsSource="{Binding Presupuestos}" SelectionMode="None">
+                        <CollectionView ItemsSource="{Binding Presupuestos}"
+                                        SelectionMode="None"
+                                        IsVisible="{Binding VistaPresupuestos}">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="dto:PresupuestoVsGastoDto">
                                     <Border Stroke="#E2E8F0"
@@ -188,8 +306,80 @@
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
                             <CollectionView.EmptyView>
+                                <VerticalStackLayout Padding="24,30" Spacing="8">
+                                    <Label Text="Aún no se ha ingresado nada en las categorías"
+                                           HorizontalOptions="Center"
+                                           FontAttributes="Bold"
+                                           FontSize="15"
+                                           TextColor="{StaticResource OnSurface}"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label Text="Visualiza tus categorías y sus límites en Categorías."
+                                           HorizontalOptions="Center"
+                                           FontSize="13"
+                                           TextColor="{StaticResource SlateGray}"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+
+                        <CollectionView ItemsSource="{Binding Categorias}"
+                                        SelectionMode="None"
+                                        IsVisible="{Binding VistaCategorias}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="dto:CategoriaDto">
+                                    <Border Stroke="#E2E8F0"
+                                            StrokeThickness="1"
+                                            BackgroundColor="White"
+                                            Margin="0,0,0,10"
+                                            Padding="14">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.EditarCategoriaCatalogoCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="18" />
+                                        </Border.StrokeShape>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border WidthRequest="44"
+                                                    HeightRequest="44"
+                                                    StrokeThickness="0"
+                                                    BackgroundColor="#ECFDF5"
+                                                    VerticalOptions="Center">
+                                                <Border.StrokeShape>
+                                                    <RoundRectangle CornerRadius="14" />
+                                                </Border.StrokeShape>
+                                                <Label Text="&#xe574;"
+                                                       FontFamily="MaterialIcons"
+                                                       FontSize="22"
+                                                       TextColor="{StaticResource BrandGreen}"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1"
+                                                                 Spacing="2"
+                                                                 VerticalOptions="Center">
+                                                <Label Text="{Binding Nombre}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="16"
+                                                       TextColor="{StaticResource OnSurface}" />
+                                                <Label Text="{Binding Tipo}"
+                                                       FontSize="13"
+                                                       TextColor="{StaticResource SlateGray}" />
+                                            </VerticalStackLayout>
+                                            <Label Grid.Column="2"
+                                                   Text="&#xe3c9;"
+                                                   FontFamily="MaterialIcons"
+                                                   FontSize="20"
+                                                   TextColor="{StaticResource BrandGreen}"
+                                                   VerticalOptions="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                            <CollectionView.EmptyView>
                                 <VerticalStackLayout Padding="30" Spacing="6">
-                                    <Label Text="Sin categorías este mes"
+                                    <Label Text="Sin categorías registradas"
                                            HorizontalOptions="Center"
                                            FontAttributes="Bold"
                                            TextColor="{StaticResource OnSurface}" />

@@ -34,12 +34,18 @@ public partial class CategoriaFormViewModel : BaseViewModel, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
+        var editarCategoria = false;
+        if (query.TryGetValue("editarCategoria", out var editCatObj) &&
+            bool.TryParse(editCatObj?.ToString(), out var editCat))
+        {
+            editarCategoria = editCat;
+        }
+
         if (query.TryGetValue("idPresupuesto", out var idPresObj) &&
             int.TryParse(idPresObj?.ToString(), out var idPres) && idPres > 0)
         {
             IdPresupuesto = idPres;
             EsEdicion = true;
-            PuedeEditarTipo = false;
             Title = "Editar presupuesto";
         }
 
@@ -47,6 +53,11 @@ public partial class CategoriaFormViewModel : BaseViewModel, IQueryAttributable
             int.TryParse(idCatObj?.ToString(), out var idCat) && idCat > 0)
         {
             IdCategoria = idCat;
+            if (editarCategoria)
+            {
+                EsEdicion = true;
+                Title = "Editar categoría";
+            }
         }
 
         if (query.TryGetValue("nombre", out var nombreObj))
@@ -67,6 +78,9 @@ public partial class CategoriaFormViewModel : BaseViewModel, IQueryAttributable
 
         if (query.TryGetValue("anio", out var anioObj) && int.TryParse(anioObj?.ToString(), out var anioVal))
             Anio = anioVal;
+
+        // Desde vs-gasto se edita solo el límite; desde catálogo se puede cambiar nombre/tipo.
+        PuedeEditarTipo = editarCategoria || IdPresupuesto <= 0;
 
         ActualizarEtiquetaMes();
     }
@@ -95,15 +109,31 @@ public partial class CategoriaFormViewModel : BaseViewModel, IQueryAttributable
 
         await RunBusyAsync(async () =>
         {
-            if (EsEdicion)
+            if (IdCategoria > 0)
             {
-                await _presupuestoApi.UpdateAsync(IdPresupuesto, new PresupuestoDto
+                // Categoría existente: actualizar datos y crear/actualizar su presupuesto del mes.
+                if (PuedeEditarTipo)
+                {
+                    await _categoriaApi.UpdateAsync(IdCategoria, new CategoriaWriteDto
+                    {
+                        Nombre = Nombre.Trim(),
+                        Tipo = TipoSeleccionado,
+                        Activa = true
+                    });
+                }
+
+                var presupuestoDto = new PresupuestoDto
                 {
                     IdCategoria = IdCategoria,
                     Limite = limite,
                     Mes = Mes,
                     Anio = Anio
-                });
+                };
+
+                if (IdPresupuesto > 0)
+                    await _presupuestoApi.UpdateAsync(IdPresupuesto, presupuestoDto);
+                else
+                    await _presupuestoApi.CreateAsync(presupuestoDto);
             }
             else
             {

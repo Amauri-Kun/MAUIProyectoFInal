@@ -2,11 +2,16 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:MoneyTrackApp.ViewModels"
+             xmlns:conv="clr-namespace:MoneyTrackApp.Converters"
              x:Class="MoneyTrackApp.Views.ProfilePage"
              x:DataType="vm:ProfileViewModel"
              BackgroundColor="{StaticResource Background}"
              Shell.NavBarIsVisible="False"
              Title="Perfil">
+
+    <ContentPage.Resources>
+        <conv:InverseBoolConverter x:Key="InverseBool" />
+    </ContentPage.Resources>
 
     <Grid RowDefinitions="Auto,*" Padding="20,12,20,24">
         <!-- Solo icono de regreso -->
@@ -43,12 +48,22 @@
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="48" />
                 </Border.StrokeShape>
-                <Label Text="{Binding Iniciales}"
-                       TextColor="White"
-                       FontAttributes="Bold"
-                       FontSize="28"
-                       HorizontalOptions="Center"
-                       VerticalOptions="Center" />
+                <Grid>
+                    <Label Text="{Binding Iniciales}"
+                           TextColor="White"
+                           FontAttributes="Bold"
+                           FontSize="28"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           IsVisible="{Binding HayFoto, Converter={StaticResource InverseBool}}" />
+                    <Image Source="{Binding FotoUrl}"
+                           Aspect="AspectFill"
+                           IsVisible="{Binding HayFoto}">
+                        <Image.Clip>
+                            <EllipseGeometry Center="48,48" RadiusX="48" RadiusY="48" />
+                        </Image.Clip>
+                    </Image>
+                </Grid>
             </Border>
 
             <VerticalStackLayout Spacing="4" HorizontalOptions="Center">

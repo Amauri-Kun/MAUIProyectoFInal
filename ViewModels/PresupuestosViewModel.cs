@@ -12,25 +12,51 @@ public partial class PresupuestosViewModel : BaseViewModel
 {
     private readonly PresupuestoApiService _api;
     private readonly CuentaApiService _cuentaApi;
+    private readonly CategoriaApiService _categoriaApi;
     private List<PresupuestoVsGastoDto> _todos = new();
 
     [ObservableProperty] private decimal presupuestoTotal;
     [ObservableProperty] private decimal gastadoTotal;
     [ObservableProperty] private decimal disponibleTotal;
     [ObservableProperty] private double porcentajeUsado;
-    [ObservableProperty] private string mesEtiqueta = DateTime.Now.ToString("MMMM yyyy");
     [ObservableProperty] private string filtro = "Todos";
+    [ObservableProperty] private string tituloLista = "Gasto por categoría";
+    [ObservableProperty] private bool esMensual = true;
+    [ObservableProperty] private DateTime fechaReferencia = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    [ObservableProperty] private string periodoEtiqueta = string.Empty;
+    [ObservableProperty] private string tituloPresupuesto = "PRESUPUESTO MENSUAL";
+    [ObservableProperty] private Color colorMensual = Color.FromArgb("#046C4E");
+    [ObservableProperty] private Color colorAnual = Color.FromArgb("#64748B");
+    [ObservableProperty] private FontAttributes attrMensual = FontAttributes.Bold;
+    [ObservableProperty] private FontAttributes attrAnual = FontAttributes.None;
 
     public ObservableCollection<PresupuestoVsGastoDto> Presupuestos { get; } = new();
+    public ObservableCollection<CategoriaDto> Categorias { get; } = new();
     public ObservableCollection<CuentaDto> Cuentas { get; } = new();
 
-    public PresupuestosViewModel(PresupuestoApiService api, CuentaApiService cuentaApi)
+    public bool VistaCategorias =>
+        Filtro.Equals("Categorías", StringComparison.OrdinalIgnoreCase);
+
+    public bool VistaPresupuestos => !VistaCategorias;
+
+    public PresupuestosViewModel(
+        PresupuestoApiService api,
+        CuentaApiService cuentaApi,
+        CategoriaApiService categoriaApi)
     {
         _api = api;
         _cuentaApi = cuentaApi;
+        _categoriaApi = categoriaApi;
         Title = "Presupuesto";
-        var m = DateTime.Now.ToString("MMMM yyyy");
-        MesEtiqueta = char.ToUpper(m[0]) + m[1..];
+        ActualizarEstilosPeriodo();
+        ActualizarEtiquetaPeriodo();
+    }
+
+    partial void OnFiltroChanged(string value)
+    {
+        OnPropertyChanged(nameof(VistaCategorias));
+        OnPropertyChanged(nameof(VistaPresupuestos));
+        TituloLista = VistaCategorias ? "Tus categorías" : "Gasto por categoría";
     }
 
     [RelayCommand]
@@ -38,13 +64,12 @@ public partial class PresupuestosViewModel : BaseViewModel
     {
         await RunBusyAsync(async () =>
         {
-            var ahora = DateTime.Now;
-            _todos = await _api.GetVsGastoAsync(ahora.Month, ahora.Year);
-            PresupuestoTotal = _todos.Sum(p => p.Limite);
-            GastadoTotal = _todos.Sum(p => p.Gastado);
-            DisponibleTotal = PresupuestoTotal - GastadoTotal;
-            PorcentajeUsado = PresupuestoTotal <= 0 ? 0 : (double)(GastadoTotal / PresupuestoTotal);
-            AplicarFiltro();
+            await CargarPresupuestosAsync();
+
+            var categorias = await _categoriaApi.GetAllAsync();
+            Categorias.Clear();
+            foreach (var c in categorias.OrderBy(x => x.Nombre))
+                Categorias.Add(c);
 
             var cuentas = await _cuentaApi.GetAllAsync();
             Cuentas.Clear();
@@ -54,10 +79,96 @@ public partial class PresupuestosViewModel : BaseViewModel
     }
 
     [RelayCommand]
+    private async Task SeleccionarMensualAsync()
+    {
+        if (EsMensual) return;
+        EsMensual = true;
+        ActualizarEstilosPeriodo();
+        ActualizarEtiquetaPeriodo();
+        await RecargarPresupuestosAsync();
+    }
+
+    [RelayCommand]
+    private async Task SeleccionarAnualAsync()
+    {
+        if (!EsMensual) return;
+        EsMensual = false;
+        ActualizarEstilosPeriodo();
+        ActualizarEtiquetaPeriodo();
+        await RecargarPresupuestosAsync();
+    }
+
+    [RelayCommand]
+    private async Task PeriodoAnteriorAsync()
+    {
+        FechaReferencia = EsMensual
+            ? FechaReferencia.AddMonths(-1)
+            : FechaReferencia.AddYears(-1);
+        ActualizarEtiquetaPeriodo();
+        await RecargarPresupuestosAsync();
+    }
+
+    [RelayCommand]
+    private async Task PeriodoSiguienteAsync()
+    {
+        FechaReferencia = EsMensual
+            ? FechaReferencia.AddMonths(1)
+            : FechaReferencia.AddYears(1);
+        ActualizarEtiquetaPeriodo();
+        await RecargarPresupuestosAsync();
+    }
+
+    private async Task RecargarPresupuestosAsync()
+    {
+        await RunBusyAsync(CargarPresupuestosAsync);
+    }
+
+    private async Task CargarPresupuestosAsync()
+    {
+        int? mes = EsMensual ? FechaReferencia.Month : null;
+        int? anio = FechaReferencia.Year;
+
+        _todos = await _api.GetVsGastoAsync(mes, anio);
+        PresupuestoTotal = _todos.Sum(p => p.Limite);
+        GastadoTotal = _todos.Sum(p => p.Gastado);
+        DisponibleTotal = PresupuestoTotal - GastadoTotal;
+        PorcentajeUsado = PresupuestoTotal <= 0 ? 0 : (double)(GastadoTotal / PresupuestoTotal);
+
+        if (!VistaCategorias)
+            AplicarFiltro();
+    }
+
+    private void ActualizarEstilosPeriodo()
+    {
+        var activo = Color.FromArgb("#046C4E");
+        var inactivo = Color.FromArgb("#64748B");
+        ColorMensual = EsMensual ? activo : inactivo;
+        ColorAnual = EsMensual ? inactivo : activo;
+        AttrMensual = EsMensual ? FontAttributes.Bold : FontAttributes.None;
+        AttrAnual = EsMensual ? FontAttributes.None : FontAttributes.Bold;
+        TituloPresupuesto = EsMensual ? "PRESUPUESTO MENSUAL" : "PRESUPUESTO ANUAL";
+    }
+
+    private void ActualizarEtiquetaPeriodo()
+    {
+        var culture = new CultureInfo("es-ES");
+        if (EsMensual)
+        {
+            var mes = FechaReferencia.ToString("MMMM yyyy", culture);
+            PeriodoEtiqueta = char.ToUpper(mes[0]) + mes[1..];
+        }
+        else
+        {
+            PeriodoEtiqueta = FechaReferencia.Year.ToString();
+        }
+    }
+
+    [RelayCommand]
     private void CambiarFiltro(string filtro)
     {
         Filtro = filtro;
-        AplicarFiltro();
+        if (!VistaCategorias)
+            AplicarFiltro();
     }
 
     private void AplicarFiltro()
@@ -94,6 +205,33 @@ public partial class PresupuestosViewModel : BaseViewModel
             $"&limite={limite}" +
             $"&mes={item.Mes}" +
             $"&anio={item.Anio}";
+
+        await Shell.Current.GoToAsync(ruta);
+    }
+
+    [RelayCommand]
+    private async Task EditarCategoriaCatalogoAsync(CategoriaDto? item)
+    {
+        if (item is null) return;
+
+        var presupuesto = _todos.FirstOrDefault(p => p.IdCategoria == item.IdCategoria);
+
+        var nombre = Uri.EscapeDataString(item.Nombre ?? string.Empty);
+        var tipo = Uri.EscapeDataString(item.Tipo ?? string.Empty);
+        var ruta =
+            $"{nameof(CategoriaFormPage)}" +
+            $"?idCategoria={item.IdCategoria}" +
+            $"&nombre={nombre}" +
+            $"&tipo={tipo}" +
+            $"&mes={FechaReferencia.Month}" +
+            $"&anio={FechaReferencia.Year}" +
+            $"&editarCategoria=true";
+
+        if (presupuesto is not null)
+        {
+            var limite = Uri.EscapeDataString(presupuesto.Limite.ToString(CultureInfo.InvariantCulture));
+            ruta += $"&idPresupuesto={presupuesto.IdPresupuesto}&limite={limite}";
+        }
 
         await Shell.Current.GoToAsync(ruta);
     }

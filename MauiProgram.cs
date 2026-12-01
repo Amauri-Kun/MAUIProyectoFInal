@@ -35,11 +35,14 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
+		builder.Services.AddSingleton<SessionService>();
+
 		builder.Services.AddHttpClient<DashboardApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<MovimientoApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<CategoriaApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<CuentaApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<PresupuestoApiService>(ConfigureHttpClient);
+		builder.Services.AddHttpClient<AuthApiService>(ConfigureHttpClient);
 		builder.Services.AddHttpClient<DiagnosticoService>();
 
 		builder.Services.AddTransient<AnalisisService>();

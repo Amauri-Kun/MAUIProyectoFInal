@@ -162,10 +162,7 @@ public partial class DashboardViewModel : BaseViewModel
     [RelayCommand]
     private async Task IrANuevoAhorroAsync()
     {
-        await Shell.Current.DisplayAlertAsync(
-            "Ahorro",
-            "El tipo Ahorro existe como clase de dominio (herencia de MovimientoBase, hermana de Gasto e Ingreso). El flujo UI completo se conectará con el formulario.",
-            "OK");
+        await Shell.Current.GoToAsync($"MovimientoFormPage?tipo=Ahorro");
     }
 
     [RelayCommand]

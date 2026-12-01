@@ -51,6 +51,7 @@ public class MovimientoConCategoriaDto
 
 public class MovimientoWriteDto
 {
+    public string FirebaseUid { get; set; } = string.Empty;
     public int IdCategoria { get; set; }
     public int IdCuenta { get; set; }
     public string? Descripcion { get; set; }
@@ -70,6 +71,7 @@ public class CategoriaDto
 
 public class CategoriaWriteDto
 {
+    public string FirebaseUid { get; set; } = string.Empty;
     public string Nombre { get; set; } = string.Empty;
     public string Tipo { get; set; } = string.Empty;
     public string? Descripcion { get; set; }
@@ -88,6 +90,7 @@ public class CuentaDto
 
 public class CuentaWriteDto
 {
+    public string FirebaseUid { get; set; } = string.Empty;
     public string Nombre { get; set; } = string.Empty;
     public string TipoCuenta { get; set; } = string.Empty;
     public decimal SaldoInicial { get; set; }
@@ -97,10 +100,30 @@ public class CuentaWriteDto
 public class PresupuestoDto
 {
     public int IdPresupuesto { get; set; }
+    public string FirebaseUid { get; set; } = string.Empty;
     public int IdCategoria { get; set; }
     public decimal Limite { get; set; }
     public int Mes { get; set; }
     public int Anio { get; set; }
+}
+
+public class GoogleAuthDto
+{
+    public string FirebaseUid { get; set; } = string.Empty;
+    public string Nombre { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("fotoUrl")]
+    public string? FotoUrl { get; set; }
+}
+
+public class UsuarioResponseDto
+{
+    public string? FirebaseUid { get; set; }
+    public string? Nombre { get; set; }
+    public string? Email { get; set; }
+    /// <summary>Acepta fotoUrl / foto_url vía AuthApiService.</summary>
+    public string? FotoUrl { get; set; }
+    public DateTime FechaRegistro { get; set; }
 }
 
 public class PresupuestoVsGastoDto

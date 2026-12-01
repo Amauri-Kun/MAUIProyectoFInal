@@ -11,8 +11,6 @@
           HeightRequest="56"
           ColumnSpacing="8">
 
-        
-
         <Label Grid.Column="1"
                Text="{Binding Source={x:Reference ThisControl}, Path=TitleText}"
                TextColor="{StaticResource OnSurface}"
@@ -36,12 +34,22 @@
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnProfileTapped" />
             </Border.GestureRecognizers>
-            <Label Text="&#xe7fd;"
-                   FontFamily="MaterialIcons"
-                   FontSize="22"
-                   TextColor="White"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center" />
+            <Grid>
+                <Label x:Name="AvatarIcon"
+                       Text="&#xe7fd;"
+                       FontFamily="MaterialIcons"
+                       FontSize="22"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+                <Image x:Name="AvatarImage"
+                       Aspect="AspectFill"
+                       IsVisible="False">
+                    <Image.Clip>
+                        <EllipseGeometry Center="20,20" RadiusX="20" RadiusY="20" />
+                    </Image.Clip>
+                </Image>
+            </Grid>
         </Border>
     </Grid>
 </ContentView>
