@@ -27,6 +27,7 @@ public class MovimientoDto
     public string Tipo { get; set; } = string.Empty;
 }
 
+
 public class MovimientoConCategoriaDto
 {
     public int IdMovimiento { get; set; }
@@ -38,16 +39,24 @@ public class MovimientoConCategoriaDto
     public DateTime Fecha { get; set; }
     public string Tipo { get; set; } = string.Empty;
 
-    public string MontoFormateado =>
-        string.Equals(Tipo, "Ingreso", StringComparison.OrdinalIgnoreCase)
-            ? $"+${Monto:N2}"
-            : $"-${Monto:N2}";
-
     public bool EsIngreso =>
         string.Equals(Tipo, "Ingreso", StringComparison.OrdinalIgnoreCase);
 
+    public bool EsGasto =>
+        string.Equals(Tipo, "Gasto", StringComparison.OrdinalIgnoreCase);
+
+    public bool EsAhorro =>
+        string.Equals(Tipo, "Ahorro", StringComparison.OrdinalIgnoreCase);
+
+    public string MontoFormateado =>
+        EsIngreso ? $"+${Monto:N2}" :
+        EsGasto ? $"-${Monto:N2}" :
+        EsAhorro ? $"${Monto:N2}" :
+        $"${Monto:N2}";
+
     public string FechaCorta => Fecha.ToString("dd MMM · HH:mm");
 }
+
 
 public class MovimientoWriteDto
 {

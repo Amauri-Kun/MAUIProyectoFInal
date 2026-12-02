@@ -15,6 +15,12 @@ public class PrediccionService
     private const double RendimientoOptimista = 0.08;
     private const double RecorteCategoriaMayor = 0.15;
 
+    /// <summary>
+    /// Pausa por mes simulado para que el IProgress avance de forma lineal hasta 100%
+    /// y dé tiempo a cancelar, hacer scroll o cambiar de vista (~20–25 s en total).
+    /// </summary>
+    private const int DelayMsPorPaso = 20;
+
     // 20*60 + 60 + 60
     private const int TotalPasos = IteracionesMonteCarlo * Meses + Meses + Meses;
 
@@ -65,7 +71,6 @@ public class PrediccionService
                 ingresoBaseMensual, gastoBaseMensual, ahorroInicial,
                 InflacionRealista, rendimientoMensual: 0,
                 categoriaMayor, gastoCategoriaMayorMensual,
-                aplicarDelay: true,
                 ReportarPaso, Guardar, ct);
 
             var tareaOptimista = SimularEscenarioSimpleAsync(
@@ -73,7 +78,6 @@ public class PrediccionService
                 ingresoBaseMensual, gastoOptimistaBase, ahorroInicial,
                 InflacionOptimista, RendimientoOptimista / 12.0,
                 categoriaMayor, gastoCategoriaMayorMensual * (1m - (decimal)RecorteCategoriaMayor),
-                aplicarDelay: true,
                 ReportarPaso, Guardar, ct);
 
             await Task.WhenAll(tareaPesimista, tareaRealista, tareaOptimista);
@@ -179,10 +183,8 @@ public class PrediccionService
                 acumuladoIngresosAnuales[anioIdx] += ingresoBase;
                 acumuladoGastosAnuales[anioIdx] += (decimal)gastoMes;
 
-                // Delay visible solo en la primera iteración (~2 s)
-                if (iter == 0)
-                    await Task.Delay(35, ct);
-
+                // Delay en todas las iteraciones: el % acompaña el 100% sin saltos.
+                await Task.Delay(DelayMsPorPaso, ct);
                 reportarPaso();
             }
 
@@ -228,7 +230,6 @@ public class PrediccionService
         double rendimientoMensual,
         string categoriaMayor,
         decimal gastoCategoriaMayorMensualProyectado,
-        bool aplicarDelay,
         Action reportarPaso,
         Action<string, EscenarioPrediccionResultado, List<ProyeccionAnual>> guardar,
         CancellationToken ct)
@@ -262,9 +263,7 @@ public class PrediccionService
             if (m % 12 == 0)
                 patrimonioFinAnio[anioIdx] = (decimal)ahorro;
 
-            if (aplicarDelay)
-                await Task.Delay(35, ct);
-
+            await Task.Delay(DelayMsPorPaso, ct);
             reportarPaso();
         }
 

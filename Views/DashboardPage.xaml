@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:MoneyTrackApp.ViewModels"
              xmlns:dto="clr-namespace:MoneyTrackApp.Dtos"
-             xmlns:conv="clr-namespace:MoneyTrackApp.Converters"
              xmlns:controls="clr-namespace:MoneyTrackApp.Controls"
              x:Class="MoneyTrackApp.Views.DashboardPage"
              x:DataType="vm:DashboardViewModel"
@@ -11,58 +10,70 @@
              Shell.NavBarIsVisible="False"
              Title="Inicio">
 
-    <ContentPage.Resources>
-        <conv:BoolToColorConverter x:Key="BoolToColor" />
-    </ContentPage.Resources>
-
     <Grid RowDefinitions="Auto,*">
-        <controls:TopNavBar TitleText="Inicio" />
+
+        <controls:TopNavBar TitleText="Inicio"/>
 
         <Grid Grid.Row="1">
+
             <RefreshView IsRefreshing="{Binding IsBusy}"
                          Command="{Binding CargarCommand}">
+
                 <ScrollView>
-                    <VerticalStackLayout Padding="20,8,20,105" Spacing="20">
+                    <VerticalStackLayout Padding="20,8,20,105"
+                                         Spacing="20">
 
                         <!-- Periodo: Mensual / Anual -->
-                        <HorizontalStackLayout Spacing="28" HorizontalOptions="Start">
+                        <HorizontalStackLayout Spacing="28"
+                                               HorizontalOptions="Start">
+
                             <Label Text="Mensual"
                                    FontSize="15"
                                    TextColor="{Binding ColorMensual}"
                                    FontAttributes="{Binding AttrMensual}">
                                 <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SeleccionarMensualCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding SeleccionarMensualCommand}"/>
                                 </Label.GestureRecognizers>
                             </Label>
+
                             <Label Text="Anual"
                                    FontSize="15"
                                    TextColor="{Binding ColorAnual}"
                                    FontAttributes="{Binding AttrAnual}">
                                 <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SeleccionarAnualCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding SeleccionarAnualCommand}"/>
                                 </Label.GestureRecognizers>
                             </Label>
+
                         </HorizontalStackLayout>
 
                         <!-- Navegación de mes / año -->
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="8">
+
                             <Border WidthRequest="36"
                                     HeightRequest="36"
                                     StrokeThickness="0"
                                     BackgroundColor="{StaticResource SurfaceLowest}"
                                     VerticalOptions="Center">
+
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="18" />
+                                    <RoundRectangle CornerRadius="18"/>
                                 </Border.StrokeShape>
+
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding PeriodoAnteriorCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding PeriodoAnteriorCommand}"/>
                                 </Border.GestureRecognizers>
+
                                 <Label Text="&#xe5cb;"
                                        FontFamily="MaterialIcons"
                                        FontSize="22"
                                        TextColor="{StaticResource OnSurface}"
                                        HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                       VerticalOptions="Center"/>
                             </Border>
 
                             <Label Grid.Column="1"
@@ -71,7 +82,7 @@
                                    FontSize="16"
                                    TextColor="{StaticResource OnSurface}"
                                    HorizontalTextAlignment="Center"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="Center"/>
 
                             <Border Grid.Column="2"
                                     WidthRequest="36"
@@ -79,174 +90,280 @@
                                     StrokeThickness="0"
                                     BackgroundColor="{StaticResource SurfaceLowest}"
                                     VerticalOptions="Center">
+
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="18" />
+                                    <RoundRectangle CornerRadius="18"/>
                                 </Border.StrokeShape>
+
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding PeriodoSiguienteCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding PeriodoSiguienteCommand}"/>
                                 </Border.GestureRecognizers>
+
                                 <Label Text="&#xe5cc;"
                                        FontFamily="MaterialIcons"
                                        FontSize="22"
                                        TextColor="{StaticResource OnSurface}"
                                        HorizontalOptions="Center"
-                                       VerticalOptions="Center" />
+                                       VerticalOptions="Center"/>
                             </Border>
+
                         </Grid>
 
-                        <!-- Hero balance -->
+                        <!-- Balance general -->
                         <Border StrokeThickness="0"
                                 BackgroundColor="{StaticResource DeepMarine}"
                                 Padding="20">
+
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="28" />
+                                <RoundRectangle CornerRadius="28"/>
                             </Border.StrokeShape>
+
                             <VerticalStackLayout Spacing="14">
+
                                 <Label Text="BALANCE TOTAL"
                                        TextColor="#94A3B8"
                                        FontSize="11"
-                                       CharacterSpacing="1" />
+                                       CharacterSpacing="1"/>
+
                                 <Label Text="{Binding Balance, StringFormat='${0:N2}'}"
                                        TextColor="White"
                                        FontAttributes="Bold"
-                                       FontSize="32" />
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                                    <Border BackgroundColor="#1E293B" StrokeThickness="0" Padding="12">
+                                       FontSize="32"/>
+
+                                <!-- Resumen financiero -->
+                                <Grid ColumnDefinitions="*,*,*"
+                                      ColumnSpacing="8">
+
+                                    <!-- Ingresos -->
+                                    <Border BackgroundColor="#1E293B"
+                                            StrokeThickness="0"
+                                            Padding="10">
+
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="16" />
+                                            <RoundRectangle CornerRadius="16"/>
                                         </Border.StrokeShape>
-                                        <VerticalStackLayout Spacing="4">
-                                            <Label Text="Ingresos" TextColor="#94A3B8" FontSize="12" />
+
+                                        <VerticalStackLayout Spacing="5">
+
+                                            <Label Text="Ingresos"
+                                                   TextColor="#94A3B8"
+                                                   FontSize="11"/>
+
                                             <Label Text="{Binding TotalIngresos, StringFormat='+${0:N2}'}"
                                                    TextColor="{StaticResource Emerald}"
                                                    FontAttributes="Bold"
-                                                   FontSize="16" />
+                                                   FontSize="14"
+                                                   LineBreakMode="TailTruncation"/>
+
                                         </VerticalStackLayout>
                                     </Border>
-                                    <Border Grid.Column="1" BackgroundColor="#1E293B" StrokeThickness="0" Padding="12">
+
+                                    <!-- Gastos -->
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="#1E293B"
+                                            StrokeThickness="0"
+                                            Padding="10">
+
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="16" />
+                                            <RoundRectangle CornerRadius="16"/>
                                         </Border.StrokeShape>
-                                        <VerticalStackLayout Spacing="4">
-                                            <Label Text="Gastos" TextColor="#94A3B8" FontSize="12" />
+
+                                        <VerticalStackLayout Spacing="5">
+
+                                            <Label Text="Gastos"
+                                                   TextColor="#94A3B8"
+                                                   FontSize="11"/>
+
                                             <Label Text="{Binding TotalGastos, StringFormat='-${0:N2}'}"
                                                    TextColor="{StaticResource Crimson}"
                                                    FontAttributes="Bold"
-                                                   FontSize="16" />
+                                                   FontSize="14"
+                                                   LineBreakMode="TailTruncation"/>
+
                                         </VerticalStackLayout>
                                     </Border>
+
+                                    <!-- Ahorros -->
+                                    <Border Grid.Column="2"
+                                            BackgroundColor="#1E293B"
+                                            StrokeThickness="0"
+                                            Padding="10">
+
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="16"/>
+                                        </Border.StrokeShape>
+
+                                        <VerticalStackLayout Spacing="5">
+
+                                            <Label Text="Ahorros"
+                                                   TextColor="#94A3B8"
+                                                   FontSize="11"/>
+
+                                            <Label Text="{Binding TotalAhorros, StringFormat='${0:N2}'}"
+                                                   TextColor="#38BDF8"
+                                                   FontAttributes="Bold"
+                                                   FontSize="14"
+                                                   LineBreakMode="TailTruncation"/>
+
+                                        </VerticalStackLayout>
+                                    </Border>
+
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
 
-                        <!-- Acciones rápidas: iconos Material + BrandGreen (FAB) -->
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <!-- Acciones rápidas -->
+                        <Grid ColumnDefinitions="*,*,*"
+                              ColumnSpacing="10">
+
+                            <!-- Nuevo ingreso -->
                             <Border BackgroundColor="{StaticResource BrandGreen}"
                                     StrokeThickness="0"
                                     Padding="10,12"
                                     HeightRequest="78">
+
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="18" />
+                                    <RoundRectangle CornerRadius="18"/>
                                 </Border.StrokeShape>
+
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding IrANuevoIngresoCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding IrANuevoIngresoCommand}"/>
                                 </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+
+                                <VerticalStackLayout Spacing="4"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center">
+
                                     <Label Text="&#xe8e5;"
                                            FontFamily="MaterialIcons"
                                            FontSize="24"
                                            TextColor="White"
-                                           HorizontalOptions="Center" />
+                                           HorizontalOptions="Center"/>
+
                                     <Label Text="Ingreso"
                                            TextColor="White"
                                            FontAttributes="Bold"
                                            FontSize="12"
-                                           HorizontalOptions="Center" />
+                                           HorizontalOptions="Center"/>
+
                                 </VerticalStackLayout>
                             </Border>
 
+                            <!-- Nuevo gasto -->
                             <Border Grid.Column="1"
                                     BackgroundColor="{StaticResource BrandGreen}"
                                     StrokeThickness="0"
                                     Padding="10,12"
                                     HeightRequest="78">
+
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="18" />
+                                    <RoundRectangle CornerRadius="18"/>
                                 </Border.StrokeShape>
+
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding IrANuevoGastoCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding IrANuevoGastoCommand}"/>
                                 </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+
+                                <VerticalStackLayout Spacing="4"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center">
+
                                     <Label Text="&#xe8e3;"
                                            FontFamily="MaterialIcons"
                                            FontSize="24"
                                            TextColor="White"
-                                           HorizontalOptions="Center" />
+                                           HorizontalOptions="Center"/>
+
                                     <Label Text="Gasto"
                                            TextColor="White"
                                            FontAttributes="Bold"
                                            FontSize="12"
-                                           HorizontalOptions="Center" />
+                                           HorizontalOptions="Center"/>
+
                                 </VerticalStackLayout>
                             </Border>
 
+                            <!-- Nuevo ahorro -->
                             <Border Grid.Column="2"
                                     BackgroundColor="{StaticResource BrandGreen}"
                                     StrokeThickness="0"
                                     Padding="10,12"
                                     HeightRequest="78">
+
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="18" />
+                                    <RoundRectangle CornerRadius="18"/>
                                 </Border.StrokeShape>
+
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding IrANuevoAhorroCommand}" />
+                                    <TapGestureRecognizer
+                                        Command="{Binding IrANuevoAhorroCommand}"/>
                                 </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+
+                                <VerticalStackLayout Spacing="4"
+                                                     HorizontalOptions="Center"
+                                                     VerticalOptions="Center">
+
                                     <Label Text="&#xe2eb;"
                                            FontFamily="MaterialIcons"
                                            FontSize="24"
                                            TextColor="White"
-                                           HorizontalOptions="Center" />
+                                           HorizontalOptions="Center"/>
+
                                     <Label Text="Ahorro"
                                            TextColor="White"
                                            FontAttributes="Bold"
                                            FontSize="12"
-                                           HorizontalOptions="Center" />
+                                           HorizontalOptions="Center"/>
+
                                 </VerticalStackLayout>
                             </Border>
+
                         </Grid>
 
                         <!-- Gastos por categoría -->
                         <VerticalStackLayout Spacing="10">
+
                             <Label Text="Gastos por categoría"
                                    FontAttributes="Bold"
                                    FontSize="18"
-                                   TextColor="{StaticResource OnSurface}" />
+                                   TextColor="{StaticResource OnSurface}"/>
+
                             <CollectionView ItemsSource="{Binding GastosPorCategoria}"
                                             HeightRequest="180"
                                             SelectionMode="None">
+
                                 <CollectionView.ItemTemplate>
                                     <DataTemplate x:DataType="dto:GastoPorCategoriaDto">
+
                                         <Border Stroke="#E2E8F0"
                                                 StrokeThickness="1"
                                                 BackgroundColor="White"
                                                 Margin="0,0,0,8"
                                                 Padding="14">
+
                                             <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="16" />
+                                                <RoundRectangle CornerRadius="16"/>
                                             </Border.StrokeShape>
+
                                             <Grid ColumnDefinitions="*,Auto">
+
                                                 <Label Text="{Binding NombreCategoria}"
                                                        TextColor="{StaticResource OnSurface}"
                                                        FontAttributes="Bold"
-                                                       VerticalOptions="Center" />
+                                                       VerticalOptions="Center"/>
+
                                                 <Label Grid.Column="1"
                                                        Text="{Binding Total, StringFormat='${0:N2}'}"
                                                        TextColor="{StaticResource OnSurface}"
                                                        FontAttributes="Bold"
-                                                       VerticalOptions="Center" />
+                                                       VerticalOptions="Center"/>
+
                                             </Grid>
                                         </Border>
+
                                     </DataTemplate>
                                 </CollectionView.ItemTemplate>
                             </CollectionView>
@@ -254,65 +371,125 @@
 
                         <!-- Movimientos recientes -->
                         <VerticalStackLayout Spacing="10">
+
                             <Grid ColumnDefinitions="*,Auto">
+
                                 <Label Text="Movimientos recientes"
                                        FontAttributes="Bold"
                                        FontSize="18"
-                                       TextColor="{StaticResource OnSurface}" />
+                                       TextColor="{StaticResource OnSurface}"/>
+
                                 <Button Grid.Column="1"
                                         Text="Ver todos"
                                         BackgroundColor="Transparent"
                                         TextColor="{StaticResource BrandGreen}"
                                         Padding="0"
-                                        Command="{Binding VerTodosMovimientosCommand}" />
+                                        Command="{Binding VerTodosMovimientosCommand}"/>
+
                             </Grid>
+
                             <CollectionView ItemsSource="{Binding MovimientosRecientes}"
                                             SelectionMode="None">
+
                                 <CollectionView.ItemTemplate>
                                     <DataTemplate x:DataType="dto:MovimientoConCategoriaDto">
+
                                         <Border Stroke="#E2E8F0"
                                                 StrokeThickness="1"
                                                 BackgroundColor="White"
                                                 Margin="0,0,0,8"
                                                 Padding="14">
+
                                             <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="16" />
+                                                <RoundRectangle CornerRadius="16"/>
                                             </Border.StrokeShape>
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+
+                                            <Grid ColumnDefinitions="*,Auto"
+                                                  ColumnSpacing="12">
+
                                                 <VerticalStackLayout VerticalOptions="Center">
+
                                                     <Label Text="{Binding Descripcion}"
                                                            FontAttributes="Bold"
                                                            TextColor="{StaticResource OnSurface}"
-                                                           LineBreakMode="TailTruncation" />
+                                                           LineBreakMode="TailTruncation"/>
+
                                                     <Label Text="{Binding NombreCategoria}"
                                                            TextColor="{StaticResource SlateGray}"
-                                                           FontSize="12" />
+                                                           FontSize="12"/>
+
                                                 </VerticalStackLayout>
-                                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+
+                                                <VerticalStackLayout Grid.Column="1"
+                                                                     VerticalOptions="Center">
+
+                                                    <!-- Monto con color según el tipo -->
                                                     <Label Text="{Binding MontoFormateado}"
                                                            FontAttributes="Bold"
-                                                           HorizontalTextAlignment="End"
-                                                           TextColor="{Binding EsIngreso, Converter={StaticResource BoolToColor}, ConverterParameter='#10B981|#191C1E'}" />
+                                                           HorizontalTextAlignment="End">
+
+                                                        <Label.Triggers>
+
+                                                            <!-- Ingreso: verde -->
+                                                            <DataTrigger TargetType="Label"
+                                                                         Binding="{Binding EsIngreso}"
+                                                                         Value="True">
+
+                                                                <Setter Property="TextColor"
+                                                                        Value="#10B981"/>
+
+                                                            </DataTrigger>
+
+                                                            <!-- Gasto: rojo -->
+                                                            <DataTrigger TargetType="Label"
+                                                                         Binding="{Binding EsGasto}"
+                                                                         Value="True">
+
+                                                                <Setter Property="TextColor"
+                                                                        Value="#EF4444"/>
+
+                                                            </DataTrigger>
+
+                                                            <!-- Ahorro: azul -->
+                                                            <DataTrigger TargetType="Label"
+                                                                         Binding="{Binding EsAhorro}"
+                                                                         Value="True">
+
+                                                                <Setter Property="TextColor"
+                                                                        Value="#0EA5E9"/>
+
+                                                            </DataTrigger>
+
+                                                        </Label.Triggers>
+                                                    </Label>
+
                                                     <Label Text="{Binding FechaCorta}"
                                                            FontSize="11"
                                                            TextColor="{StaticResource SlateGray}"
-                                                           HorizontalTextAlignment="End" />
+                                                           HorizontalTextAlignment="End"/>
+
                                                 </VerticalStackLayout>
                                             </Grid>
                                         </Border>
+
                                     </DataTemplate>
                                 </CollectionView.ItemTemplate>
                             </CollectionView>
                         </VerticalStackLayout>
 
+                        <!-- Mensajes de error -->
                         <Label Text="{Binding ErrorMessage}"
                                TextColor="{StaticResource Crimson}"
-                               IsVisible="{Binding HasError}" />
+                               IsVisible="{Binding HasError}"/>
+
                     </VerticalStackLayout>
                 </ScrollView>
             </RefreshView>
 
-            <controls:BottomNavBar ActiveTab="Inicio" VerticalOptions="End" />
+            <!-- Navegación inferior -->
+            <controls:BottomNavBar ActiveTab="Inicio"
+                                   VerticalOptions="End"/>
+
         </Grid>
     </Grid>
 </ContentPage>
