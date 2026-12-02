@@ -30,6 +30,7 @@ public partial class AnalisisViewModel : BaseViewModel
     [ObservableProperty] private string estado = "Listo para analizar";
     [ObservableProperty] private decimal totalIngresos;
     [ObservableProperty] private decimal totalGastos;
+    [ObservableProperty] private decimal totalAhorros;
     [ObservableProperty] private decimal balance;
     [ObservableProperty] private double tasaAhorro;
     [ObservableProperty] private string deltaTasaTexto = "0.0% vs mes anterior";
@@ -86,6 +87,12 @@ public partial class AnalisisViewModel : BaseViewModel
             Name = "Gastos",
             Values = [0, 0, 0, 0],
             Fill = new SolidColorPaint(SKColor.Parse("#0F172A"))
+        },
+        new ColumnSeries<double>
+        {
+            Name = "Ahorros",
+            Values = [0, 0, 0, 0],
+            Fill = new SolidColorPaint(SKColor.Parse("#3B82F6"))
         }
     ];
 
@@ -218,6 +225,7 @@ public partial class AnalisisViewModel : BaseViewModel
             var diagnostico = await _diagnosticoService.GenerarAsync(
                 resultado.TotalIngresos,
                 resultado.TotalGastos,
+                resultado.TotalAhorros,
                 resultado.TasaAhorro,
                 resultado.CategoriaMayorNombre,
                 resultado.CategoriaMayorMonto,
@@ -331,22 +339,24 @@ public partial class AnalisisViewModel : BaseViewModel
                 ? Math.Max(1, DateTime.Now.Month)
                 : 1);
 
-        // Si el etiqueta no ayuda, usar 1 mes cuando los totales parecen mensuales
+        // Remanente contable (ingresos − gastos) como semilla de patrimonio;
+        // no usar r.Balance (disponible = ingresos − gastos − ahorros).
+        var ahorroInicial = Math.Max(0, r.TotalIngresos - r.TotalGastos);
+
         if (r.FlujoMensual.Count > 0)
         {
             var ultimo = r.FlujoMensual[^1];
             var ingreso = ultimo.Ingresos > 0 ? ultimo.Ingresos : r.TotalIngresos / meses;
             var gasto = ultimo.Gastos > 0 ? ultimo.Gastos : r.TotalGastos / meses;
             var gastoCat = r.CategoriaMayorMonto / meses;
-            var ahorro = Math.Max(0, r.Balance);
             var cat = string.IsNullOrWhiteSpace(r.CategoriaMayorNombre) ? "—" : r.CategoriaMayorNombre;
-            return (ingreso, gasto, ahorro, cat, gastoCat);
+            return (ingreso, gasto, ahorroInicial, cat, gastoCat);
         }
 
         return (
             r.TotalIngresos / meses,
             r.TotalGastos / meses,
-            Math.Max(0, r.Balance),
+            ahorroInicial,
             string.IsNullOrWhiteSpace(r.CategoriaMayorNombre) ? "—" : r.CategoriaMayorNombre,
             r.CategoriaMayorMonto / meses);
     }
@@ -404,6 +414,7 @@ public partial class AnalisisViewModel : BaseViewModel
     {
         TotalIngresos = resultado.TotalIngresos;
         TotalGastos = resultado.TotalGastos;
+        TotalAhorros = resultado.TotalAhorros;
         Balance = resultado.Balance;
         TasaAhorro = resultado.TasaAhorro;
         var delta = resultado.DeltaTasaVsMesAnterior;
@@ -441,10 +452,10 @@ public partial class AnalisisViewModel : BaseViewModel
         ConstruirSeries(resultado);
 
         var flujo = resultado.FlujoMensual.LastOrDefault();
-        var neto = flujo.Ingresos - flujo.Gastos;
+        var neto = flujo.Ingresos - flujo.Gastos - flujo.Ahorros;
         FlujoEsSuperavit = neto >= 0;
         FlujoNetoTexto = neto >= 0
-            ? $"Superávit · ${neto:N2}"
+            ? $"Disponible · ${neto:N2}"
             : $"Déficit · ${Math.Abs(neto):N2}";
 
         Estado = $"Completado · {resultado.MovimientosProcesados} movimientos · {resultado.PeriodoEtiqueta}";
@@ -493,6 +504,7 @@ public partial class AnalisisViewModel : BaseViewModel
         var labels = resultado.FlujoMensual.Select(f => f.Etiqueta).ToArray();
         var ingresos = resultado.FlujoMensual.Select(f => (double)f.Ingresos).ToArray();
         var gastos = resultado.FlujoMensual.Select(f => (double)f.Gastos).ToArray();
+        var ahorros = resultado.FlujoMensual.Select(f => (double)f.Ahorros).ToArray();
 
         ColumnSeries =
         [
@@ -510,6 +522,15 @@ public partial class AnalisisViewModel : BaseViewModel
                 Name = "Gastos",
                 Values = gastos,
                 Fill = new SolidColorPaint(SKColor.Parse("#0F172A")),
+                MaxBarWidth = 28,
+                Rx = 6,
+                Ry = 6
+            },
+            new ColumnSeries<double>
+            {
+                Name = "Ahorros",
+                Values = ahorros,
+                Fill = new SolidColorPaint(SKColor.Parse("#3B82F6")),
                 MaxBarWidth = 28,
                 Rx = 6,
                 Ry = 6

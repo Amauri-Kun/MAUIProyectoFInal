@@ -15,6 +15,7 @@ public class DiagnosticoService
     public async Task<string> GenerarAsync(
         decimal ingresos,
         decimal gastos,
+        decimal ahorros,
         double tasaAhorro,
         string? categoriaMayor,
         decimal montoCategoriaMayor,
@@ -26,7 +27,7 @@ public class DiagnosticoService
             try
             {
                 return await ConsultarOpenAiAsync(
-                    ingresos, gastos, tasaAhorro, categoriaMayor, montoCategoriaMayor, alertas, ct);
+                    ingresos, gastos, ahorros, tasaAhorro, categoriaMayor, montoCategoriaMayor, alertas, ct);
             }
             catch
             {
@@ -34,18 +35,19 @@ public class DiagnosticoService
             }
         }
 
-        return GenerarLocal(ingresos, gastos, tasaAhorro, categoriaMayor, montoCategoriaMayor, alertas);
+        return GenerarLocal(ingresos, gastos, ahorros, tasaAhorro, categoriaMayor, montoCategoriaMayor, alertas);
     }
 
     private static string GenerarLocal(
         decimal ingresos,
         decimal gastos,
+        decimal ahorros,
         double tasaAhorro,
         string? categoriaMayor,
         decimal montoCategoriaMayor,
         IReadOnlyList<string> alertas)
     {
-        var balance = ingresos - gastos;
+        var balanceDisponible = ingresos - gastos - ahorros;
         var sb = new StringBuilder();
 
         if (ingresos <= 0)
@@ -54,19 +56,19 @@ public class DiagnosticoService
         }
         else if (tasaAhorro >= 20)
         {
-            sb.Append($"Tu salud financiera es sólida: retuviste el {tasaAhorro:0.0}% de tus ingresos (${balance:N2}). ");
+            sb.Append($"Tu salud financiera es sólida: apartaste el {tasaAhorro:0.0}% de tus ingresos (${ahorros:N2}) y te quedan ${balanceDisponible:N2} disponibles. ");
         }
         else if (tasaAhorro >= 5)
         {
-            sb.Append($"Vas en buen camino, pero la tasa de ahorro ({tasaAhorro:0.0}%) aún puede mejorar. ");
+            sb.Append($"Vas en buen camino: tasa de ahorro {tasaAhorro:0.0}% (${ahorros:N2} apartados). Te quedan ${balanceDisponible:N2} disponibles; aún puedes mejorar. ");
         }
-        else if (tasaAhorro >= 0)
+        else if (tasaAhorro >= 0 && balanceDisponible >= 0)
         {
-            sb.Append($"Estás cerca del equilibrio (tasa {tasaAhorro:0.0}%). Prioriza recortar gastos variables. ");
+            sb.Append($"Estás cerca del equilibrio (tasa {tasaAhorro:0.0}%, disponible ${balanceDisponible:N2}). Prioriza apartar más o recortar gastos variables. ");
         }
         else
         {
-            sb.Append($"Atención: este periodo cierra en déficit (${balance:N2}). Revisa egresos no esenciales. ");
+            sb.Append($"Atención: el balance disponible cierra en ${balanceDisponible:N2} (ingresos menos gastos y ahorros). Revisa egresos no esenciales. ");
         }
 
         if (!string.IsNullOrWhiteSpace(categoriaMayor) && gastos > 0)
@@ -86,6 +88,7 @@ public class DiagnosticoService
     private async Task<string> ConsultarOpenAiAsync(
         decimal ingresos,
         decimal gastos,
+        decimal ahorros,
         double tasaAhorro,
         string? categoriaMayor,
         decimal montoCategoriaMayor,
@@ -95,12 +98,15 @@ public class DiagnosticoService
         using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/chat/completions");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ApiConstants.OpenAiApiKey);
 
+        var balanceDisponible = ingresos - gastos - ahorros;
         var prompt =
             $"Eres un asesor financiero breve en español. " +
-            $"Ingresos ${ingresos:N2}, gastos ${gastos:N2}, tasa de ahorro {tasaAhorro:0.0}%, " +
+            $"Ingresos ${ingresos:N2}, gastos ${gastos:N2}, ahorros ${ahorros:N2}, " +
+            $"balance disponible ${balanceDisponible:N2}, tasa de ahorro {tasaAhorro:0.0}%, " +
             $"categoría mayor {categoriaMayor ?? "N/A"} (${montoCategoriaMayor:N2}). " +
             $"Alertas: {(alertas.Count == 0 ? "ninguna" : string.Join("; ", alertas))}. " +
-            "Devuelve 2-3 oraciones: salud general y una recomendación concreta.";
+            "Devuelve 2-3 oraciones: salud general y una recomendación concreta. " +
+            "Distingue tasa de ahorro (dinero apartado) de balance disponible.";
 
         request.Content = JsonContent.Create(new
         {
@@ -124,6 +130,6 @@ public class DiagnosticoService
             .GetProperty("content")
             .GetString()
             ?.Trim()
-            ?? GenerarLocal(ingresos, gastos, tasaAhorro, categoriaMayor, montoCategoriaMayor, alertas);
+            ?? GenerarLocal(ingresos, gastos, ahorros, tasaAhorro, categoriaMayor, montoCategoriaMayor, alertas);
     }
 }

@@ -74,7 +74,8 @@ public class ReportePdfService
                 y = DrawLine(gfx, font, 40, y, $"Tasa de ahorro: {resultado.TasaAhorro:0.0}%");
                 y = DrawLine(gfx, font, 40, y, $"Ingresos: ${resultado.TotalIngresos:N2}");
                 y = DrawLine(gfx, font, 40, y, $"Gastos: ${resultado.TotalGastos:N2}");
-                y = DrawLine(gfx, font, 40, y, $"Balance: ${resultado.Balance:N2}");
+                y = DrawLine(gfx, font, 40, y, $"Ahorros: ${resultado.TotalAhorros:N2}");
+                y = DrawLine(gfx, font, 40, y, $"Balance disponible: ${resultado.Balance:N2}");
                 y = DrawLine(gfx, font, 40, y, $"Promedio diario: ${resultado.PromedioDiario:N2}");
                 y = DrawLine(gfx, font, 40, y, $"Meta diaria: ${resultado.MetaDiaria:N2}");
                 y += 10;
@@ -103,11 +104,11 @@ public class ReportePdfService
                 y = DrawImage(gfx, page2, imagenBarras, 40, y, 360);
 
                 var flujo = resultado.FlujoMensual.LastOrDefault();
-                var neto = flujo.Ingresos - flujo.Gastos;
+                var neto = flujo.Ingresos - flujo.Gastos - flujo.Ahorros;
                 y = DrawLine(gfx, font, 40, y,
                     neto >= 0
-                        ? $"Superávit del mes reciente: ${neto:N2}"
-                        : $"Déficit del mes reciente: ${neto:N2}");
+                        ? $"Disponible del mes reciente: ${neto:N2}"
+                        : $"Déficit del mes reciente: ${Math.Abs(neto):N2}");
 
                 if (resultado.AlertasPresupuesto.Count > 0)
                 {

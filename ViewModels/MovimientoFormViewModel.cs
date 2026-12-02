@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using MoneyTrackApp.Dtos;
+using MoneyTrackApp.Helpers;
 using MoneyTrackApp.Services;
 
 namespace MoneyTrackApp.ViewModels;
@@ -79,7 +82,7 @@ public partial class MovimientoFormViewModel : BaseViewModel, IQueryAttributable
                 if (mov is not null)
                 {
                     Descripcion = mov.Descripcion;
-                    MontoTexto = mov.Monto.ToString("0.##");
+                    MontoTexto = mov.Monto.ToString("0.##", CultureInfo.CurrentCulture);
                     Fecha = mov.Fecha;
                     TipoSeleccionado = mov.Tipo;
                     CategoriaSeleccionada = Categorias.FirstOrDefault(c => c.IdCategoria == mov.IdCategoria);
@@ -98,7 +101,7 @@ public partial class MovimientoFormViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private async Task GuardarAsync()
     {
-        if (!decimal.TryParse(MontoTexto, out var monto) || monto <= 0)
+        if (!TryParseMonto(MontoTexto, out var monto) || monto <= 0)
         {
             await Shell.Current.DisplayAlertAsync("Validación", "Ingresa un monto válido mayor a 0.", "OK");
             return;
@@ -120,15 +123,41 @@ public partial class MovimientoFormViewModel : BaseViewModel, IQueryAttributable
             Tipo = TipoSeleccionado
         };
 
-        await RunBusyAsync(async () =>
+        try
         {
+            IsBusy = true;
+            HasError = false;
+            ErrorMessage = null;
+
             if (EsEdicion)
                 await _movimientoApi.UpdateAsync(IdMovimiento, dto);
             else
                 await _movimientoApi.CreateAsync(dto);
 
+            WeakReferenceMessenger.Default.Send(new MovimientosChangedMessage());
             await Shell.Current.GoToAsync("..");
-        });
+        }
+        catch (Exception ex)
+        {
+            HasError = true;
+            ErrorMessage = ex.Message;
+            await Shell.Current.DisplayAlertAsync("Error", ex.Message, "OK");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static bool TryParseMonto(string? texto, out decimal monto)
+    {
+        monto = 0;
+        if (string.IsNullOrWhiteSpace(texto))
+            return false;
+
+        var raw = texto.Trim();
+        return decimal.TryParse(raw, NumberStyles.Number, CultureInfo.CurrentCulture, out monto)
+            || decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out monto);
     }
 
     [RelayCommand]

@@ -9,8 +9,9 @@ public class AnalisisResultado
 {
     public decimal TotalIngresos { get; set; }
     public decimal TotalGastos { get; set; }
-    public decimal Balance => TotalIngresos - TotalGastos;
-    public double TasaAhorro => TotalIngresos <= 0 ? 0 : (double)(Balance / TotalIngresos) * 100;
+    public decimal TotalAhorros { get; set; }
+    public decimal Balance => TotalIngresos - TotalGastos - TotalAhorros;
+    public double TasaAhorro => TotalIngresos <= 0 ? 0 : (double)(TotalAhorros / TotalIngresos) * 100;
     public double TasaAhorroMesAnterior { get; set; }
     public double DeltaTasaVsMesAnterior => TasaAhorro - TasaAhorroMesAnterior;
     public decimal PromedioDiario { get; set; }
@@ -20,7 +21,7 @@ public class AnalisisResultado
     public double CategoriaMayorPorcentaje { get; set; }
     public Dictionary<string, decimal> GastosPorCategoria { get; set; } = new();
     public List<KeyValuePair<string, decimal>> TopCategorias { get; set; } = new();
-    public List<(string Etiqueta, decimal Ingresos, decimal Gastos)> FlujoMensual { get; set; } = new();
+    public List<(string Etiqueta, decimal Ingresos, decimal Gastos, decimal Ahorros)> FlujoMensual { get; set; } = new();
     public List<AlertaPresupuestoItem> AlertasPresupuesto { get; set; } = new();
     public List<string> TiposPolimorficos { get; set; } = new();
     public int MovimientosProcesados { get; set; }
@@ -50,7 +51,7 @@ public class AnalisisService
         IProgress<int>? progreso,
         CancellationToken cancellationToken)
     {
-        var dtos = await _movimientosApi.GetConCategoriaAsync(cancellationToken);
+        var dtos = await _movimientosApi.GetConCategoriaAsync(ct: cancellationToken);
         var ahora = DateTime.Now;
         var (desde, hasta, etiqueta) = ResolverRango(periodo, ahora);
 
@@ -107,6 +108,7 @@ public class AnalisisService
             var totalesPorCategoria = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
             decimal totalIngresos = 0;
             decimal totalGastos = 0;
+            decimal totalAhorros = 0;
             var syncRoot = new object();
             var procesados = 0;
             var total = Math.Max(filtrados.Count, 1);
@@ -135,6 +137,8 @@ public class AnalisisService
                             totalesPorCategoria.TryGetValue(key, out var actual);
                             totalesPorCategoria[key] = actual + mov.Monto;
                         }
+                        else if (mov.ObtenerTipo() == "Ahorro")
+                            totalAhorros += mov.Monto;
 
                         procesados++;
                         progreso?.Report(Math.Clamp((int)(procesados * 100.0 / total), 0, 100));
@@ -169,6 +173,7 @@ public class AnalisisService
             {
                 TotalIngresos = totalIngresos,
                 TotalGastos = totalGastos,
+                TotalAhorros = totalAhorros,
                 TasaAhorroMesAnterior = tasaMesAnterior,
                 PromedioDiario = totalGastos / diasTranscurridos,
                 MetaDiaria = metaDiaria,
@@ -206,23 +211,23 @@ public class AnalisisService
     private static double CalcularTasaPeriodo(IEnumerable<MovimientoBase> movimientos, DateTime desde, DateTime hasta)
     {
         decimal ingresos = 0;
-        decimal gastos = 0;
+        decimal ahorros = 0;
         foreach (var m in movimientos.Where(x => x.Fecha.Date >= desde.Date && x.Fecha.Date <= hasta.Date))
         {
             if (m.ObtenerTipo() == "Ingreso") ingresos += m.Monto;
-            else if (m.ObtenerTipo() == "Gasto") gastos += m.Monto;
+            else if (m.ObtenerTipo() == "Ahorro") ahorros += m.Monto;
         }
 
         if (ingresos <= 0) return 0;
-        return (double)((ingresos - gastos) / ingresos) * 100;
+        return (double)(ahorros / ingresos) * 100;
     }
 
-    private static List<(string Etiqueta, decimal Ingresos, decimal Gastos)> ConstruirFlujoMensual(
+    private static List<(string Etiqueta, decimal Ingresos, decimal Gastos, decimal Ahorros)> ConstruirFlujoMensual(
         IEnumerable<MovimientoBase> movimientos,
         DateTime ahora,
         int meses)
     {
-        var lista = new List<(string, decimal, decimal)>();
+        var lista = new List<(string, decimal, decimal, decimal)>();
         for (var i = meses - 1; i >= 0; i--)
         {
             var fecha = ahora.AddMonths(-i);
@@ -230,13 +235,15 @@ public class AnalisisService
             var fin = new DateTime(fecha.Year, fecha.Month, DateTime.DaysInMonth(fecha.Year, fecha.Month));
             decimal ingresos = 0;
             decimal gastos = 0;
+            decimal ahorros = 0;
             foreach (var m in movimientos.Where(x => x.Fecha.Date >= inicio && x.Fecha.Date <= fin))
             {
                 if (m.ObtenerTipo() == "Ingreso") ingresos += m.Monto;
                 else if (m.ObtenerTipo() == "Gasto") gastos += m.Monto;
+                else if (m.ObtenerTipo() == "Ahorro") ahorros += m.Monto;
             }
 
-            lista.Add((inicio.ToString("MMM"), ingresos, gastos));
+            lista.Add((inicio.ToString("MMM"), ingresos, gastos, ahorros));
         }
 
         return lista;

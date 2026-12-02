@@ -21,10 +21,6 @@
                                      Padding="20,8,20,8"
                                      Spacing="12">
 
-                    <SearchBar Placeholder="Buscar por descripción o categoría"
-                               Text="{Binding TextoBusqueda}"
-                               BackgroundColor="White" />
-
                     <!-- Filtros -->
                     <ScrollView Orientation="Horizontal">
                         <HorizontalStackLayout Spacing="8">

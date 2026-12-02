@@ -48,7 +48,7 @@
                     <Entry Placeholder="0.00"
                            PlaceholderColor="{StaticResource SlateGray}"
                            Keyboard="Numeric"
-                           Text="{Binding MontoTexto}"
+                           Text="{Binding MontoTexto, Mode=TwoWay}"
                            FontSize="28"
                            FontAttributes="Bold"
                            TextColor="{StaticResource OnSurface}"

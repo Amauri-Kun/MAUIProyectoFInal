@@ -205,6 +205,33 @@
                         </Border>
                     </Grid>
 
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border BackgroundColor="White" Stroke="#E2E8F0" Padding="14">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Ahorros" TextColor="{StaticResource SlateGray}" FontSize="12" />
+                                <Label Text="{Binding TotalAhorros, StringFormat='${0:N2}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="#3B82F6"
+                                       FontSize="18" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="White" Stroke="#E2E8F0" Padding="14">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="18" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Balance disponible" TextColor="{StaticResource SlateGray}" FontSize="12" />
+                                <Label Text="{Binding Balance, StringFormat='${0:N2}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource OnSurface}"
+                                       FontSize="18" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
                     <!-- Progreso / hilos -->
                     <Border BackgroundColor="White" Stroke="#E2E8F0" Padding="16">
                         <Border.StrokeShape>
